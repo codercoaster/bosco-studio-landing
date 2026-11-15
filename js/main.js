@@ -147,14 +147,12 @@
   }
 
   /* ---------- Portfolio: carruseles con barra de progreso arrastrable ----------
-     Sin JS se scrollean igual con dedo/trackpad; la barra y las flechas solo aparecen con JS. */
+     Sin JS se scrollean igual con dedo/trackpad; la barra solo aparece con JS. */
   $$('[data-rail]').forEach((rail) => {
     const wrap = rail.parentElement;
     const controls = $('[data-rail-controls]', wrap);
     const scrub = $('[data-rail-scrub]', wrap);
     const thumb = $('[data-rail-thumb]', wrap);
-    const prev = $('[data-rail-prev]', wrap);
-    const next = $('[data-rail-next]', wrap);
     if (!controls || !scrub || !thumb) return;
 
     const maxScroll = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
@@ -174,8 +172,6 @@
       thumb.style.setProperty('--thumb-w', `${thumbW}px`);
       thumb.style.setProperty('--thumb-x', `${progress * room}px`);
       scrub.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-      prev.disabled = rail.scrollLeft <= 2;
-      next.disabled = rail.scrollLeft >= max - 2;
     };
     let ticking = false;
     const schedule = () => {
@@ -186,8 +182,6 @@
 
     const behavior = reduceMotion ? 'auto' : 'smooth';
     const go = (dir) => rail.scrollBy({ left: dir * rail.clientWidth * 0.85, behavior });
-    prev.addEventListener('click', () => go(-1));
-    next.addEventListener('click', () => go(1));
 
     // Arrastrar la barra mueve el carrusel en vivo (scrub)
     let drag = null;
@@ -228,13 +222,18 @@
     });
 
     // Arrastrar el carrusel con el mouse (en touch el scroll nativo ya lo hace)
+    // Puntos de snap = scrollLeft que deja cada tarjeta centrada (igual que scroll-snap-align: center)
     const snapPoints = () => {
-      const base = rail.getBoundingClientRect().left - rail.scrollLeft;
-      return [...rail.children].map((li) => li.getBoundingClientRect().left - base);
+      const box = rail.getBoundingClientRect();
+      const base = box.left + rail.clientLeft - rail.scrollLeft;
+      return [...rail.children].map((li) => {
+        const r = li.getBoundingClientRect();
+        return r.left - base + r.width / 2 - rail.clientWidth / 2;
+      });
     };
     const settle = (target) => {
       const max = maxScroll();
-      const nearest = snapPoints().reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a), 0);
+      const nearest = snapPoints().reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a), Infinity);
       const left = Math.min(max, Math.max(0, nearest));
       let done = false;
       const restore = () => { if (!done) { done = true; rail.style.scrollSnapType = ''; } };
@@ -417,7 +416,6 @@
     const DEG = Math.PI / 180;
     let sphere = null;
     let visible = false;
-    let wanderCall = null;
 
     const apply = () => {
       const { nx, ny } = gaze;
@@ -470,16 +468,6 @@
       move(nx * s, ny * s);
     };
 
-    // En pantallas táctiles el ojo deambula solo, como buscando algo.
-    const wander = () => {
-      if (visible) {
-        const a = Math.random() * Math.PI * 2;
-        const d = 0.35 + Math.random() * 0.65;
-        move(Math.cos(a) * d, Math.sin(a) * d);
-      }
-      wanderCall = gsap.delayedCall(1.4 + Math.random() * 2.2, wander);
-    };
-
     // Ojo quieto: un solo render (start) y eye-gl.js re-renderiza en resize.
     if (still) return { lookAt: () => {} };
 
@@ -490,12 +478,34 @@
       if (on === visible) return;
       visible = on;
       if (visible) gsap.ticker.add(apply); else gsap.ticker.remove(apply);
-      if (!finePointer && visible && !wanderCall) wander();
-      if (!visible && wanderCall) { wanderCall.kill(); wanderCall = null; }
     };
     new IntersectionObserver(([e]) => setVisible(e.isIntersecting)).observe(el);
 
-    return { lookAt };
+    // Arrastre táctil, tipo trackball: arrastrar medio ojo = giro máximo.
+    // Al soltar, se queda ~2 s donde quedó y después vuelve a mirar al frente.
+    let dragging = false;
+    let returnCall = null;
+    let origin = { nx: 0, ny: 0 };
+    const dragStart = () => {
+      dragging = true;
+      if (returnCall) { returnCall.kill(); returnCall = null; }
+      origin = { nx: gaze.nx, ny: gaze.ny };
+    };
+    const dragTo = (dx, dy) => {
+      const half = el.offsetWidth / 2 || 1;
+      let nx = origin.nx + dx / half;
+      let ny = origin.ny + dy / half;
+      const m = Math.hypot(nx, ny);
+      if (m > 1) { nx /= m; ny /= m; }
+      move(nx, ny);
+    };
+    const dragEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      returnCall = gsap.delayedCall(2, () => { returnCall = null; move(0, 0); });
+    };
+
+    return { lookAt, dragStart, dragTo, dragEnd };
   }
 
   // CSS (respaldo) — hero: zoom ×1,6 → sobra un 30% por lado. Inclinado 35°, el
@@ -532,12 +542,40 @@
       heroEye.lookAt(e.clientX, e.clientY);
     }, { passive: true });
   } else {
-    // Un toque en la pantalla atrae la mirada.
+    // Un toque en la pantalla atrae la mirada (salvo sobre el ojo: ahí se arrastra).
     window.addEventListener('touchstart', (e) => {
+      if (e.target.closest && e.target.closest('[data-eye]')) return;
       const t = e.touches[0];
       heroEye.lookAt(t.clientX, t.clientY);
     }, { passive: true });
   }
+
+  // Arrastrar el ojo con el dedo lo orienta. Un tap quieto sigue siendo click (giro).
+  const heroEl = $('[data-eye]');
+  let eyeDrag = null;
+  let eyeDragged = false;
+  heroEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    eyeDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    eyeDragged = false;
+    try { heroEl.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya liberado */ }
+    heroEye.dragStart();
+  });
+  heroEl.addEventListener('pointermove', (e) => {
+    if (!eyeDrag || e.pointerId !== eyeDrag.id) return;
+    const dx = e.clientX - eyeDrag.x;
+    const dy = e.clientY - eyeDrag.y;
+    if (!eyeDragged && Math.hypot(dx, dy) < 6) return; // umbral: un tap quieto sigue siendo tap
+    eyeDragged = true;
+    heroEye.dragTo(dx, dy);
+  });
+  const endEyeDrag = (e) => {
+    if (!eyeDrag || e.pointerId !== eyeDrag.id) return;
+    eyeDrag = null;
+    heroEye.dragEnd();
+  };
+  heroEl.addEventListener('pointerup', endEyeDrag);
+  heroEl.addEventListener('pointercancel', endEyeDrag);
 
   /* ---------- La pupila se dilata al mirar los botones de cotizar ----------
      Detalle poco frecuente, solo con mouse. Entra en 300 ms y vuelve más rápido. */
@@ -573,6 +611,7 @@
   const spinners = $$('[data-eye-ring], [data-eye-pupil], [data-eye-glint]'); // en WebGL el shader gira el brillo con la rueda
   let spinTo = 0;
   $('[data-eye]').addEventListener('click', () => {
+    if (eyeDragged) { eyeDragged = false; return; } // venía de un arrastre: no gira
     shut(false);
     spinTo += 360;
     gsap.to(spinners, { rotation: spinTo, duration: 1.4, ease: 'expo.out', overwrite: 'auto' });
