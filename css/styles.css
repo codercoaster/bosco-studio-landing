@@ -50,7 +50,12 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  cursor: default; /* sin cursor de texto sobre texto que no se edita */
 }
+/* Los campos editables sí muestran el cursor de texto (los links ya usan pointer) */
+input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+textarea,
+[contenteditable]:not([contenteditable="false"]) { cursor: text; }
 
 /* Grano de papel: una sola imagen SVG pequeña repetida, barata en teléfonos viejos. */
 body::after {
@@ -433,7 +438,7 @@ em { font-style: italic; }
   color: var(--parchment);
   position: relative;
 }
-.sins__pin::after { /* resplandor de infierno, solo un degradado */
+.sins__inner::after { /* resplandor de infierno, solo un degradado */
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -442,7 +447,7 @@ em { font-style: italic; }
   pointer-events: none;
 }
 
-.sins__pin {
+.sins__inner {
   position: relative;
   padding-block: var(--section-y);
 }
@@ -509,42 +514,51 @@ em { font-style: italic; }
 }
 .sins__track::-webkit-scrollbar { display: none; }
 .sins__track { position: relative; z-index: 1; }
-.sins.is-pinned .sins__pin::after { z-index: 3; }
 .sins__track > li { flex: none; scroll-snap-align: start; }
 
-/* Escritorio con pin: el track deja de scrollear y lo mueve GSAP */
-.sins.is-pinned .sins__pin {
-  --pin-gutter: max(clamp(1.25rem, 5vw, 5rem), calc((100vw - 90rem) / 2));
-  height: 100vh;
-  display: grid;
-  grid-template-columns: calc(var(--pin-gutter) + clamp(27rem, 30vw, 34rem)) 1fr;
-  align-items: center;
-  padding-block: 0;
-  overflow: hidden;
+/* Escritorio: título a la izquierda y carrusel a la derecha. El track ocupa
+   todo el ancho y arranca después del título, así las cartas pasan por debajo
+   de su degradado al arrastrarlas. La página scrollea normal (sin pin). */
+@media (min-width: 900px) {
+  .sins__inner {
+    --pin-gutter: max(clamp(1.25rem, 5vw, 5rem), calc((100vw - 90rem) / 2));
+    --head-w: calc(var(--pin-gutter) + clamp(27rem, 30vw, 34rem));
+    display: grid;
+    grid-template-columns: var(--head-w) 1fr;
+    align-items: center;
+  }
+  .sins__inner::after { z-index: 3; }
+  .sins__head {
+    position: relative;
+    z-index: 2;
+    grid-area: 1 / 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: none;
+    padding: 0 4rem 0 var(--pin-gutter);
+    background: linear-gradient(90deg, var(--table) 85%, rgba(27, 28, 20, 0));
+    pointer-events: none; /* el arrastre también funciona sobre el degradado */
+  }
+  .sins__head > * { pointer-events: auto; }
+  .sins .section-title { font-size: clamp(2.4rem, 4vw, 4.75rem); }
+  /* Cartas más grandes, acotadas por el alto para que no se corten */
+  .sins .card { --w: clamp(17rem, calc(68svh * 5 / 8), 22rem); }
+  .sins__track {
+    grid-area: 1 / 1 / 2 / -1;
+    min-width: 0; /* que la grilla no crezca al ancho de las 7 cartas */
+    margin-top: 0;
+    padding: 1.5rem var(--pin-gutter) 2rem calc(var(--head-w) + 1rem);
+    scroll-padding-inline: calc(var(--head-w) + 1rem) var(--pin-gutter);
+  }
 }
-.sins.is-pinned .sins__head {
-  /* Las cartas pasan por debajo del título al deslizarse */
-  position: relative;
-  z-index: 2;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: none;
-  padding: 0 4rem 0 var(--pin-gutter);
-  background: linear-gradient(90deg, var(--table) 85%, rgba(27, 28, 20, 0));
+@media (min-width: 900px) and (pointer: fine) {
+  .sins__track { cursor: grab; }
+  .sins__track.is-panning { cursor: grabbing; user-select: none; }
+  .sins__track.is-panning .card { cursor: grabbing; }
 }
-.sins.is-pinned .section-title { font-size: clamp(2.4rem, 4vw, 4.75rem); }
-/* Cartas más grandes en escritorio, acotadas por el alto para que no se corten */
-.sins.is-pinned .card { --w: clamp(17rem, calc(68svh * 5 / 8), 22rem); }
-.sins.is-pinned .sins__track {
-  min-width: 0; /* que la columna 1fr no crezca al ancho de las 7 cartas */
-  overflow: visible;
-  margin-top: 0;
-  padding-left: 1rem;
-  scroll-snap-type: none;
-  will-change: transform;
-}
+.sins__track img { -webkit-user-drag: none; }
 
 /* ---------- Carta ---------- */
 .card {
@@ -1541,6 +1555,6 @@ html.is-modal-open { overflow: hidden; }
 .agenda,
 .works,
 .closing,
-.sins:not(.is-pinned) {
+.sins {
   scroll-margin-top: calc(var(--anchor-gap) - var(--section-y));
 }

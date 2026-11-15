@@ -20,7 +20,7 @@
   /* ---------- Anclas con scroll suave ----------
      En JS y no con scroll-behavior: smooth en el CSS: ese CSS hace que los
      saltos de medición de ScrollTrigger.refresh() se animen, y los start/end
-     quedan corridos (el ojo del hero no volvía a su lugar, Pecados con hueco).
+     quedan corridos (el ojo del hero no volvía a su lugar).
      scrollIntoView respeta scroll-padding-top y scroll-margin-top del CSS. */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -146,6 +146,78 @@
     agendaModal.addEventListener('close', () => root.classList.remove('is-modal-open'));
   }
 
+  /* ---------- Arrastrar carruseles con el mouse ----------
+     En touch el scroll nativo ya lo hace. align: dónde encaja cada ítem al
+     soltar, igual que su scroll-snap-align ('start' o 'center'). */
+  const enableDragPan = (rail, align = 'center') => {
+    const behavior = reduceMotion ? 'auto' : 'smooth';
+    const maxScroll = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const snapPoints = () => {
+      const box = rail.getBoundingClientRect();
+      const base = box.left + rail.clientLeft - rail.scrollLeft;
+      const padStart = parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
+      return [...rail.children].map((li) => {
+        const r = li.getBoundingClientRect();
+        return align === 'start'
+          ? r.left - base - padStart
+          : r.left - base + r.width / 2 - rail.clientWidth / 2;
+      });
+    };
+    const settle = (target) => {
+      const max = maxScroll();
+      const nearest = snapPoints().reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a), Infinity);
+      const left = Math.min(max, Math.max(0, nearest));
+      let done = false;
+      const restore = () => { if (!done) { done = true; rail.style.scrollSnapType = ''; } };
+      if ('onscrollend' in window && Math.abs(left - rail.scrollLeft) > 1) {
+        rail.addEventListener('scrollend', restore, { once: true });
+      }
+      setTimeout(restore, reduceMotion ? 0 : 800); // respaldo si scrollend no llega
+      rail.scrollTo({ left, behavior });
+    };
+    let pan = null;
+    let suppressClick = false;
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || maxScroll() < 2) return;
+      pan = { x: e.clientX, start: rail.scrollLeft, moved: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+    });
+    rail.addEventListener('pointermove', (e) => {
+      if (!pan) return;
+      const dx = e.clientX - pan.x;
+      if (!pan.moved) {
+        if (Math.abs(dx) < 6) return; // umbral: un click quieto sigue siendo click
+        pan.moved = true;
+        try { rail.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya liberado */ }
+        rail.classList.add('is-panning');
+        rail.style.scrollSnapType = 'none';
+      }
+      const dt = Math.max(1, e.timeStamp - pan.lastT);
+      pan.v = 0.8 * ((e.clientX - pan.lastX) / dt) + 0.2 * pan.v; // px/ms suavizado
+      pan.lastX = e.clientX;
+      pan.lastT = e.timeStamp;
+      rail.scrollLeft = pan.start - dx;
+    });
+    const endPan = (e) => {
+      if (!pan) return;
+      const { moved, v, lastT } = pan;
+      pan = null;
+      if (!moved) return;
+      rail.classList.remove('is-panning');
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 0);
+      // Inercia: proyectar según la velocidad del flick (si el mouse se quedó quieto, sin impulso)
+      const fling = e.timeStamp - lastT > 80 ? 0 : -v * 220;
+      settle(rail.scrollLeft + fling);
+    };
+    rail.addEventListener('pointerup', endPan);
+    rail.addEventListener('pointercancel', endPan);
+    // Un arrastre no debe abrir el video ni girar la carta que quedó debajo del cursor
+    rail.addEventListener('click', (e) => {
+      if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    rail.addEventListener('dragstart', (e) => e.preventDefault());
+  };
+
   /* ---------- Portfolio: carruseles con barra de progreso arrastrable ----------
      Sin JS se scrollean igual con dedo/trackpad; la barra solo aparece con JS. */
   $$('[data-rail]').forEach((rail) => {
@@ -221,69 +293,7 @@
       if (e.key === 'End') { e.preventDefault(); rail.scrollTo({ left: maxScroll(), behavior }); }
     });
 
-    // Arrastrar el carrusel con el mouse (en touch el scroll nativo ya lo hace)
-    // Puntos de snap = scrollLeft que deja cada tarjeta centrada (igual que scroll-snap-align: center)
-    const snapPoints = () => {
-      const box = rail.getBoundingClientRect();
-      const base = box.left + rail.clientLeft - rail.scrollLeft;
-      return [...rail.children].map((li) => {
-        const r = li.getBoundingClientRect();
-        return r.left - base + r.width / 2 - rail.clientWidth / 2;
-      });
-    };
-    const settle = (target) => {
-      const max = maxScroll();
-      const nearest = snapPoints().reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a), Infinity);
-      const left = Math.min(max, Math.max(0, nearest));
-      let done = false;
-      const restore = () => { if (!done) { done = true; rail.style.scrollSnapType = ''; } };
-      if ('onscrollend' in window && Math.abs(left - rail.scrollLeft) > 1) {
-        rail.addEventListener('scrollend', restore, { once: true });
-      }
-      setTimeout(restore, reduceMotion ? 0 : 800); // respaldo si scrollend no llega
-      rail.scrollTo({ left, behavior });
-    };
-    let pan = null;
-    let suppressClick = false;
-    rail.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || maxScroll() < 2) return;
-      pan = { x: e.clientX, start: rail.scrollLeft, moved: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
-    });
-    rail.addEventListener('pointermove', (e) => {
-      if (!pan) return;
-      const dx = e.clientX - pan.x;
-      if (!pan.moved) {
-        if (Math.abs(dx) < 6) return; // umbral: un click quieto sigue siendo click
-        pan.moved = true;
-        try { rail.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya liberado */ }
-        rail.classList.add('is-panning');
-        rail.style.scrollSnapType = 'none';
-      }
-      const dt = Math.max(1, e.timeStamp - pan.lastT);
-      pan.v = 0.8 * ((e.clientX - pan.lastX) / dt) + 0.2 * pan.v; // px/ms suavizado
-      pan.lastX = e.clientX;
-      pan.lastT = e.timeStamp;
-      rail.scrollLeft = pan.start - dx;
-    });
-    const endPan = (e) => {
-      if (!pan) return;
-      const { moved, v, lastT } = pan;
-      pan = null;
-      if (!moved) return;
-      rail.classList.remove('is-panning');
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 0);
-      // Inercia: proyectar según la velocidad del flick (si el mouse se quedó quieto, sin impulso)
-      const fling = e.timeStamp - lastT > 80 ? 0 : -v * 220;
-      settle(rail.scrollLeft + fling);
-    };
-    rail.addEventListener('pointerup', endPan);
-    rail.addEventListener('pointercancel', endPan);
-    // Un arrastre no debe abrir el video que quedó debajo del cursor
-    rail.addEventListener('click', (e) => {
-      if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); }
-    }, true);
-    rail.addEventListener('dragstart', (e) => e.preventDefault());
+    enableDragPan(rail, 'center');
 
     rail.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -314,6 +324,7 @@
   // transición (no keyframes): si se toca la carta a mitad del amago, el giro
   // sigue desde el ángulo en que está en vez de saltar a 0°.
   const sinsTrack = $('[data-sins-track]');
+  if (sinsTrack) enableDragPan(sinsTrack, 'start');
   const peek = (card) => {
     // Dos amagos: va a −28° y vuelve (420 ms cada tramo, ver .card__inner)
     [[400, true], [820, false], [2500, true], [2920, false]].forEach(([t, on]) => {
@@ -708,49 +719,6 @@
         onUpdate: () => { el.textContent = Math.round(state.v); },
       }),
     });
-  });
-
-  /* ---------- Pecados: scroll horizontal fijado en escritorio ---------- */
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 900px)', () => {
-    const section = $('[data-sins]');
-    const pin = $('[data-sins-pin]');
-    const track = $('[data-sins-track]');
-    section.classList.add('is-pinned');
-
-    const distance = () => Math.max(0, track.scrollWidth - track.clientWidth + window.innerWidth * 0.06);
-
-    const tween = gsap.to(track, {
-      x: () => -distance(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: section,
-        start: 'top top',
-        end: () => `+=${distance()}`,
-        pin,
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-      },
-    });
-
-    // Las cartas se "reparten" a medida que entran.
-    Array.from(track.children).forEach((card, i) => {
-      gsap.from(card, {
-        yPercent: 8,
-        rotate: i % 2 ? 6 : -6,
-        opacity: 0.4,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: card,
-          containerAnimation: tween,
-          start: 'left 105%',
-          end: 'left 70%',
-          scrub: true,
-        },
-      });
-    });
-
-    return () => section.classList.remove('is-pinned');
   });
 
   // Recalcular posiciones cuando cargan las fuentes (cambian alturas).
