@@ -36,9 +36,14 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Sin el recuadro azul nativo al tocar en mobile. */
+  -webkit-tap-highlight-color: transparent;
   /* Sin scroll-behavior: smooth: rompe las mediciones de ScrollTrigger.
      El scroll suave de las anclas lo hace js/main.js. */
   scroll-padding-top: var(--nav-h);
+  /* Color del footer: el rebote al final de la página no destella parchment
+     debajo del footer oscuro (el body sigue con su propio fondo). */
+  background: var(--ink-2);
 }
 
 body {
@@ -61,7 +66,15 @@ textarea,
 body::after {
   content: "";
   position: fixed;
-  inset: 0;
+  /* Alto fijo al viewport grande (lvh) y no inset: 0: así no cambia de tamaño
+     cuando la barra de URL de mobile aparece/desaparece, que hacía temblar el
+     borde inferior (el footer) al scrollear hacia arriba. Capa propia: no se
+     vuelve a pintar con el scroll. */
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100lvh;
+  transform: translateZ(0);
+  will-change: transform;
   z-index: 90;
   pointer-events: none;
   opacity: .1;
@@ -158,7 +171,6 @@ em { font-style: italic; }
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 .btn:active { transform: scale(.97); }
@@ -249,6 +261,27 @@ em { font-style: italic; }
   gap: 2rem;
   padding: calc(var(--nav-h) + 1.5rem) var(--gutter) 6rem;
   overflow: hidden;
+  isolation: isolate; /* el craquelado (z -1) queda sobre el fondo del body */
+}
+/* Craquelado del barniz, como en una tabla al óleo envejecida. Tile generado
+   por scripts/build-craquelure.py. Más presente en los márgenes (donde el
+   barniz se cuartea más) y más tenue al centro; se apaga hacia abajo. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .1;
+  background: url("../assets/img/texture/craquelure.svg") 0 0 / 360px repeat;
+  -webkit-mask-image:
+    radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0, 0, 0, .45), #000),
+    linear-gradient(#000 65%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0, 0, 0, .45), #000),
+    linear-gradient(#000 65%, transparent);
+  mask-composite: intersect;
 }
 
 .hero__eye-wrap {
@@ -290,6 +323,7 @@ em { font-style: italic; }
     justify-items: start;
     gap: 3rem;
   }
+  .hero::before { background-size: 480px; }
   .hero__copy { grid-row: 1; grid-column: 1; text-align: left; }
   .hero__lead { margin-left: 0; }
   .hero__ctas { justify-content: flex-start; }
@@ -314,6 +348,9 @@ em { font-style: italic; }
 .is-gl .eye__globe { visibility: hidden; }
 
 .eye {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -350,7 +387,7 @@ em { font-style: italic; }
   inset: -30%; /* zoom ×1,6: lo que queda afuera es el margen para mirar */
   display: block;
 }
-.eye__wheel img { width: 100%; height: 100%; object-fit: cover; }
+.eye__wheel img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
 
 /* Pupila: un círculo oscuro de borde suave sobre el iris pintado (el medallón
    lapislázuli del cuadro). El borde difuso deja ver el grano del óleo. */
@@ -503,8 +540,12 @@ em { font-style: italic; }
 .sins__track {
   display: flex;
   gap: 1.25rem;
-  margin-top: 2.5rem;
-  padding: 1rem var(--gutter) 1.5rem;
+  /* Aire vertical para el giro 3D: overflow-x recorta también en Y, y el
+     borde cercano crece ~20% al girar. El margen negativo lo compensa. */
+  --flip-room: 2.5rem;
+  margin-top: calc(2.5rem - var(--flip-room));
+  margin-bottom: calc(-1 * var(--flip-room));
+  padding: calc(1rem + var(--flip-room)) var(--gutter) calc(1.5rem + var(--flip-room));
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
@@ -548,8 +589,8 @@ em { font-style: italic; }
   .sins__track {
     grid-area: 1 / 1 / 2 / -1;
     min-width: 0; /* que la grilla no crezca al ancho de las 7 cartas */
-    margin-top: 0;
-    padding: 1.5rem var(--pin-gutter) 2rem calc(var(--head-w) + 1rem);
+    margin-block: calc(-1 * var(--flip-room));
+    padding: calc(1.5rem + var(--flip-room)) var(--pin-gutter) calc(2rem + var(--flip-room)) calc(var(--head-w) + 1rem);
     scroll-padding-inline: calc(var(--head-w) + 1rem) var(--pin-gutter);
   }
 }
@@ -570,9 +611,8 @@ em { font-style: italic; }
   border: 0;
   background: none;
   cursor: pointer;
-  perspective: 1200px;
+  perspective: 900px;
   text-align: left;
-  -webkit-tap-highlight-color: transparent;
   transition: transform 260ms var(--ease-out);
 }
 .sins__track > li:nth-child(odd) .card { transform: rotate(-1.5deg); }
@@ -585,7 +625,8 @@ em { font-style: italic; }
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 420ms var(--ease-in-out), scale 160ms var(--ease-out);
+  transition: transform 640ms cubic-bezier(.65, 0, .35, 1), scale 160ms var(--ease-out);
+  will-change: transform;
 }
 .card[aria-pressed="true"] .card__inner { transform: rotateY(180deg); }
 
@@ -653,7 +694,7 @@ em { font-style: italic; }
 
 .card__sin {
   margin-top: auto;
-  padding-top: .6rem;
+  padding: .6rem .25rem .7rem;
   font-size: .9rem;
   line-height: 1.4;
   text-align: center;
@@ -671,7 +712,7 @@ em { font-style: italic; }
     radial-gradient(circle at 50% 30%, rgba(233, 199, 154, .25), transparent 60%),
     var(--hell);
   color: var(--parchment);
-  box-shadow: inset 0 0 0 1.5px var(--sun), inset 0 0 0 6px var(--hell), inset 0 0 0 7px rgba(239, 230, 211, .35);
+  box-shadow: inset 0 0 0 1.5px var(--sun), inset 0 0 0 6px var(--hell), inset 0 0 0 7px rgba(239, 230, 211, .35), 0 20px 40px -20px rgba(0, 0, 0, .7);
 }
 .card__back .card__num { margin-top: 1rem; color: var(--sun); }
 .card__label {
@@ -852,29 +893,33 @@ em { font-style: italic; }
   .combos__grid--3 .btn:hover { background: var(--flesh); border-color: var(--flesh); color: var(--ink); }
 }
 
-/* Al cambiar de pestaña, las tarjetas entran escalonadas */
-@keyframes combo-in {
-  from { opacity: 0; transform: translateY(.75rem); }
+/* Cambio de pestaña en dos tiempos: el panel viejo sale rápido (JS espera
+   140ms antes de mostrar el nuevo) y el nuevo entra escalonado. */
+.panel.is-leaving {
+  opacity: 0;
+  transform: translateY(-.25rem);
+  filter: blur(2px);
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out), filter 140ms var(--ease-out);
 }
-.plans .panel:not([hidden]) .combo {
-  animation: combo-in 300ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 50ms);
+
+/* Entrada: una sola animación para el texto y las piezas de ambas pestañas.
+   Cada pieza elige dirección (--in-x / --in-y) y paso de escalonado (--i). */
+@keyframes tab-in {
+  from { opacity: 0; transform: translate(var(--in-x, 0), var(--in-y, 1rem)); filter: blur(4px); }
+}
+.panel__lead { --in-y: .375rem; --in-dur: 360ms; --in-delay: 0ms; }
+/* Piezas del carrusel: entran en su sentido (un desplazamiento vertical se recortaría) */
+.rail > li { --in-x: 1.25rem; --in-y: 0; }
+.panel:not([hidden]) :is(.panel__lead, .combo, .rail > li:nth-child(-n+6)) {
+  animation: tab-in var(--in-dur, 420ms) var(--ease-out) both;
+  animation-delay: var(--in-delay, calc(60ms + var(--i, 0) * 60ms));
 }
 /* Escalonado de 3 pasos como mucho: se cambia de pestaña seguido */
-.combo:nth-child(2) { --i: 1; }
-.combo:nth-child(3) { --i: 2; }
-.combo:nth-child(n+4) { --i: 3; }
-/* Portfolio: las primeras piezas del carrusel entran escalonadas, en el
-   sentido del carrusel (horizontal: un desplazamiento vertical se recortaría) */
-@keyframes rail-in {
-  from { opacity: 0; transform: translateX(1rem); }
-}
-.portfolio .panel:not([hidden]) .rail > li:nth-child(-n+6) {
-  animation: rail-in 300ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 50ms);
-}
+.combo:nth-child(2),
 .rail > li:nth-child(2) { --i: 1; }
+.combo:nth-child(3),
 .rail > li:nth-child(3) { --i: 2; }
+.combo:nth-child(n+4),
 .rail > li:nth-child(n+4) { --i: 3; }
 /* Videos: dos filas, se escalonan por columna */
 .rail--videos > li:nth-child(2) { --i: 0; }
@@ -883,29 +928,88 @@ em { font-style: italic; }
 .rail--videos > li:nth-child(5),
 .rail--videos > li:nth-child(6) { --i: 2; }
 
-/* Cambio de pestaña con teclado: sin animación (se repite rápido y reiniciaría) */
-[data-tabs][data-instant] .panel .combo,
-[data-tabs][data-instant] .rail > li { animation: none; }
+/* Sin entrada: teclado (se repite rápido y reiniciaría) y panel saliendo
+   (al quitar data-instant sus piezas la reproducirían) */
+:is([data-instant] .panel, .panel.is-leaving) :is(.panel__lead, .combo, .rail > li) { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .plans .panel:not([hidden]) .combo,
-  .portfolio .panel:not([hidden]) .rail > li { animation: none; }
+  /* Solo fundidos, sin desplazamiento ni desenfoque */
+  .panel.is-leaving { transform: none; filter: none; }
+  .panel:not([hidden]) :is(.combo, .rail > li) { animation: none; }
+  @keyframes tab-in { from { opacity: 0; } }
 }
 
-@media (min-width: 640px) {
-  .combos__grid { grid-template-columns: repeat(2, 1fr); }
+/* <1280px (las tarjetas no entran en una fila): carrusel horizontal en vez
+   de apilarlas. La tarjeta siguiente asoma para mostrar que se puede deslizar. */
+.combos__dots { display: none; }
+@media (max-width: 1279px) {
+  .combos__grid {
+    position: relative; /* offsetLeft de las tarjetas, relativo al carrusel (main.js) */
+    display: flex;
+    gap: 1rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: .25rem var(--gutter) 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .combos__grid::-webkit-scrollbar { display: none; }
+  .combo {
+    flex: none;
+    width: min(84%, 20rem);
+    scroll-snap-align: center;
+  }
+  /* Si todas entran (ej. las 3 de Publicidad), quedan centradas; con overflow
+     los márgenes auto valen 0 y el scroll arranca bien (justify-content no). */
+  .combo:first-child { margin-left: auto; }
+  .combo:last-child { margin-right: auto; }
+  /* Entrada en el sentido del carrusel */
+  .combo { --in-x: 1.25rem; --in-y: 0; }
+
+  .combos__dots {
+    display: flex;
+    justify-content: center;
+    gap: .15rem;
+    margin-top: .25rem;
+  }
+  .combos__dot {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .combos__dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ink);
+    opacity: .25;
+    transition: width 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  }
+  .combos__dot.is-active::before { width: 16px; opacity: 1; }
+  .combos__dots.is-static { visibility: hidden; }
 }
-@media (min-width: 900px) {
-  .combos__grid--3 { grid-template-columns: repeat(3, 1fr); }
-  .combos__grid--5 { grid-template-columns: repeat(6, 1fr); }
-  .combos__grid--5 .combo { grid-column: span 2; }
-  /* 3 + 2: la segunda fila queda centrada */
-  .combos__grid--5 .combo:nth-child(4) { grid-column: 2 / span 2; }
+@media (min-width: 640px) and (max-width: 1279px) {
+  .combo { width: 20rem; }
 }
+@media (max-width: 1279px) and (pointer: fine) {
+  .combos__grid { cursor: grab; }
+  .combos__grid.is-panning { cursor: grabbing; user-select: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combos__dot::before { transition: none; }
+}
+
 @media (min-width: 1280px) {
   .combos__grid--5 { grid-template-columns: repeat(5, 1fr); }
-  .combos__grid--5 .combo,
-  .combos__grid--5 .combo:nth-child(4) { grid-column: auto; }
   /* Ads: mismo ancho que una tarjeta de 5 columnas, centradas */
   .combos__grid--3 {
     grid-template-columns: repeat(3, calc((100% - 4 * 1.25rem) / 5));
@@ -996,7 +1100,7 @@ em { font-style: italic; }
   gap: .5rem;
   padding-bottom: .25rem;
   pointer-events: none;
-  transition: clip-path 260ms var(--ease-out);
+  transition: clip-path 340ms cubic-bezier(.32, .72, 0, 1);
 }
 .tabs__clip .tab {
   display: inline-flex;
@@ -1485,7 +1589,7 @@ html.is-modal-open { overflow: hidden; }
     flex-direction: column;
     justify-content: center;
     gap: .5rem;
-    padding-block: 1.25rem;
+    padding-block: 1.25rem calc(2.25rem + env(safe-area-inset-bottom, 0px));
     text-align: center;
   }
   .footer__social { order: -1; }
@@ -1514,6 +1618,7 @@ html.is-modal-open { overflow: hidden; }
 /* ---------- Estados iniciales de animación (solo con JS) ---------- */
 .js [data-reveal],
 .js [data-hero-item] { opacity: 0; transform: translateY(1.1rem); }
+.js [data-eye] { opacity: 0; } /* sin esto el ojo se ve quieto y parpadea cuando arranca la intro */
 
 /* ---------- Movimiento reducido ----------
    Menos movimiento, no cero: se quitan desplazamientos y giros,

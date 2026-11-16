@@ -33,6 +33,16 @@
     if (location.hash !== a.hash) history.pushState(null, '', a.hash);
   });
 
+  /* ---------- Logo: recarga limpia desde arriba ---------- */
+  const brand = $('.brand');
+  if (brand) brand.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // dejar abrir en pestaña nueva
+    e.preventDefault();
+    history.scrollRestoration = 'manual'; // que el navegador no restaure la posición
+    window.scrollTo(0, 0);
+    location.assign(location.pathname + location.search); // sin #hash
+  });
+
   /* ---------- Portfolio: pestañas (patrón ARIA tabs) ---------- */
   $$('[data-tabs]').forEach((box) => {
     const tabs = $$('[role="tab"]', box);
@@ -69,20 +79,41 @@
     if (clip && 'ResizeObserver' in window) new ResizeObserver(() => placeClip(current, false)).observe(list);
     if (clip && document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeClip(current, false));
 
+    const panelOf = (t) => document.getElementById(t.getAttribute('aria-controls'));
+    const LEAVE_MS = 140; // = transición de .panel.is-leaving (styles.css)
+    let swapTimer = 0;
+    const swap = (tab) => {
+      clearTimeout(swapTimer);
+      swapTimer = 0;
+      tabs.forEach((t) => {
+        const p = panelOf(t);
+        p.classList.remove('is-leaving');
+        p.hidden = t !== tab;
+      });
+      // El alto de la página cambia: recalcular los disparadores de scroll.
+      if (window.ScrollTrigger) requestAnimationFrame(() => window.ScrollTrigger.refresh());
+    };
+
     const select = (tab, focus, initial) => {
       // Teclado (o carga inicial): cambio instantáneo, sin animar
-      box.toggleAttribute('data-instant', Boolean(focus || initial));
+      const instant = Boolean(focus || initial);
+      box.toggleAttribute('data-instant', instant);
+      const prev = current;
       current = tab;
-      placeClip(tab, !focus && !initial);
+      // La pestaña y el indicador cambian ya: el recorte viaja mientras sale el panel viejo
+      placeClip(tab, !instant);
       tabs.forEach((t) => {
         const on = t === tab;
         t.setAttribute('aria-selected', String(on));
         t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
       });
       if (focus) tab.focus();
-      // El alto de la página cambia: recalcular los disparadores de scroll.
-      if (window.ScrollTrigger) requestAnimationFrame(() => window.ScrollTrigger.refresh());
+
+      if (instant || !prev || prev === tab) { swap(tab); return; }
+      // Clic durante la salida: el panel viejo sigue saliendo y al terminar entra la última elegida
+      if (swapTimer) return;
+      panelOf(prev).classList.add('is-leaving');
+      swapTimer = setTimeout(() => swap(current), LEAVE_MS);
     };
     // Sin JS se ven los tres paneles uno debajo del otro; con JS, solo el activo.
     select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false, true);
@@ -307,6 +338,56 @@
     update();
   });
 
+  /* ---------- Planes: carrusel con puntos ----------
+     El CSS lo vuelve carrusel en <1280px; arriba es grilla y los puntos se ocultan. */
+  $$('.plans .combos__grid').forEach((grid) => {
+    const cards = [...grid.children];
+    if (cards.length < 2) return;
+    const dots = document.createElement('div');
+    dots.className = 'combos__dots';
+    dots.setAttribute('aria-hidden', 'true'); // ayuda visual: el contenido ya es accesible
+    const behavior = reduceMotion ? 'auto' : 'smooth';
+    const btns = cards.map((card) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'combos__dot';
+      b.tabIndex = -1;
+      b.addEventListener('click', () => {
+        const left = card.offsetLeft - (grid.clientWidth - card.offsetWidth) / 2;
+        grid.scrollTo({ left, behavior });
+      });
+      dots.appendChild(b);
+      return b;
+    });
+    grid.after(dots);
+
+    let active = -1;
+    const update = () => {
+      // Todo entra: sin puntos (conservan su alto para que la sección no salte)
+      dots.classList.toggle('is-static', grid.scrollWidth - grid.clientWidth < 2);
+      const mid = grid.scrollLeft + grid.clientWidth / 2;
+      let best = 0;
+      let bestD = Infinity;
+      cards.forEach((c, i) => {
+        const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best === active) return;
+      active = best;
+      btns.forEach((b, i) => b.classList.toggle('is-active', i === best));
+    };
+    let ticking = false;
+    grid.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; update(); });
+    }, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(grid);
+    update();
+
+    enableDragPan(grid, 'center');
+  });
+
   /* ---------- Cartas: girar al tocar ---------- */
   const sinsSection = $('[data-sins]');
   $$('[data-card]').forEach((card) => {
@@ -326,8 +407,8 @@
   const sinsTrack = $('[data-sins-track]');
   if (sinsTrack) enableDragPan(sinsTrack, 'start');
   const peek = (card) => {
-    // Dos amagos: va a −28° y vuelve (420 ms cada tramo, ver .card__inner)
-    [[400, true], [820, false], [2500, true], [2920, false]].forEach(([t, on]) => {
+    // Dos amagos: va a −28° y vuelve (640 ms cada tramo, ver .card__inner)
+    [[400, true], [1040, false], [2600, true], [3240, false]].forEach(([t, on]) => {
       setTimeout(() => {
         if (on && sinsSection.classList.contains('has-flipped')) return;
         card.classList.toggle('is-peeking', on);
@@ -395,7 +476,7 @@
 
   // Movimiento reducido: solo fundidos de opacidad, sin desplazamientos ni giros.
   if (reduceMotion) {
-    gsap.to('[data-hero-item]', { opacity: 1, duration: 0.4, ease: 'power1.out', stagger: 0.05 });
+    gsap.to('[data-eye], [data-hero-item]', { opacity: 1, duration: 0.4, ease: 'power1.out', stagger: 0.05 });
     ScrollTrigger.batch('[data-reveal]', {
       start: 'top 92%',
       once: true,
@@ -408,7 +489,7 @@
 
   /* ---------- Intro del hero ---------- */
   gsap.timeline({ defaults: { ease: EASE } })
-    .from('[data-eye]', { scale: 0.94, opacity: 0, duration: 1.2 })
+    .fromTo('[data-eye]', { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2 }) // arranca oculto desde el CSS
     .from('[data-eye-ring]', { rotate: -20, duration: 1.8 }, 0)
     .to('[data-hero-item]', { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 0.15);
 
