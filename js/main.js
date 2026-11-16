@@ -598,39 +598,17 @@
     });
   }
 
-  /* ---------- Parpadeo: ocasional (solo con el hero visible) y al hacer click ---------- */
-  const lids = $$('[data-lid]');
-  let heroVisible = true;
-  let blinkTl = null;
-  const shut = (twice) => {
-    if (blinkTl && blinkTl.isActive()) return; // no cortar un parpadeo a la mitad
-    blinkTl = gsap.timeline();
-    blinkTl.to(lids, { scaleY: 1, duration: 0.09, ease: 'power2.inOut' })
-      .to(lids, { scaleY: 0, duration: 0.18, ease: 'power2.out' });
-    if (twice) {
-      blinkTl.to(lids, { scaleY: 1, duration: 0.09, ease: 'power2.inOut' }, '+=0.08')
-        .to(lids, { scaleY: 0, duration: 0.18, ease: 'power2.out' });
-    }
-  };
-  const blink = () => {
-    if (heroVisible && !document.hidden) shut(Math.random() < 0.15);
-    gsap.delayedCall(6 + Math.random() * 6, blink);
-  };
-  gsap.delayedCall(3.5, blink);
-  // Click: parpadea y la rueda (con pupila y brillo) da una vuelta entera. Clicks seguidos suman vueltas
+  // Click: la rueda (con pupila y brillo) da una vuelta entera. Clicks seguidos suman vueltas
   // (el destino se acumula, así siempre termina derecha).
   const spinners = $$('[data-eye-ring], [data-eye-pupil], [data-eye-glint]'); // en WebGL el shader gira el brillo con la rueda
   let spinTo = 0;
   $('[data-eye]').addEventListener('click', () => {
     if (eyeDragged) { eyeDragged = false; return; } // venía de un arrastre: no gira
-    shut(false);
     spinTo += 360;
     gsap.to(spinners, { rotation: spinTo, duration: 1.4, ease: 'expo.out', overwrite: 'auto' });
   });
 
   const hero = $('[data-hero]');
-  // Igual que el ojo: IntersectionObserver, inmune a ScrollTrigger.refresh().
-  new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(hero);
   // Parallax: el ojo baja hasta un 12% de su alto, pero nunca más que el hueco
   // libre sobre la marquesina (si no, se mete debajo y se ve cortado). offsetTop
   // ignora transforms, así que la medida no depende del parallax actual.

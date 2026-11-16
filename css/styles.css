@@ -219,6 +219,7 @@ em { font-style: italic; }
 .nav__links { display: none; }
 
 @media (min-width: 900px) {
+  .nav > nav { margin-left: auto; margin-right: 1rem; }
   .nav__links { display: flex; gap: 2rem; }
   .nav__links a {
     text-decoration: none;
@@ -321,7 +322,7 @@ em { font-style: italic; }
   overflow: hidden;
   isolation: isolate;
   box-shadow: 0 0 0 1.5px rgba(28, 23, 18, .55), 0 34px 70px -30px rgba(28, 23, 18, .7);
-  cursor: pointer; /* un click lo hace parpadear */
+  cursor: pointer; /* un click hace girar la rueda */
   /* Safari viejo no recorta transformados dentro de border-radius sin esto */
   -webkit-mask-image: -webkit-radial-gradient(white, black);
 }
@@ -366,8 +367,7 @@ em { font-style: italic; }
 }
 
 /* Brillo: un reflejo suave de luz que va pegado a la pupila. screen lo
-   integra con el óleo. z-index 2: sobre la sombra de ::after; los párpados,
-   que vienen después en el DOM, lo tapan al parpadear. */
+   integra con el óleo. z-index 2: sobre la sombra de ::after. */
 .eye__glint {
   position: absolute;
   left: 41.5%;
