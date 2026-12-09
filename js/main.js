@@ -338,96 +338,6 @@
     update();
   });
 
-  /* ---------- Planes: carrusel con puntos ----------
-     El CSS lo vuelve carrusel en <1280px; arriba es grilla y los puntos se ocultan. */
-  $$('.plans .combos__grid').forEach((grid) => {
-    const cards = [...grid.children];
-    if (cards.length < 2) return;
-    const dots = document.createElement('div');
-    dots.className = 'combos__dots';
-    dots.setAttribute('aria-hidden', 'true'); // ayuda visual: el contenido ya es accesible
-    const behavior = reduceMotion ? 'auto' : 'smooth';
-    const btns = cards.map((card) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'combos__dot';
-      b.tabIndex = -1;
-      b.addEventListener('click', () => {
-        const left = card.offsetLeft - (grid.clientWidth - card.offsetWidth) / 2;
-        grid.scrollTo({ left, behavior });
-      });
-      dots.appendChild(b);
-      return b;
-    });
-    grid.after(dots);
-
-    let active = -1;
-    const update = () => {
-      // Todo entra: sin puntos (conservan su alto para que la sección no salte)
-      dots.classList.toggle('is-static', grid.scrollWidth - grid.clientWidth < 2);
-      const mid = grid.scrollLeft + grid.clientWidth / 2;
-      let best = 0;
-      let bestD = Infinity;
-      cards.forEach((c, i) => {
-        const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      if (best === active) return;
-      active = best;
-      btns.forEach((b, i) => b.classList.toggle('is-active', i === best));
-    };
-    let ticking = false;
-    grid.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => { ticking = false; update(); });
-    }, { passive: true });
-    if ('ResizeObserver' in window) new ResizeObserver(update).observe(grid);
-    update();
-
-    enableDragPan(grid, 'center');
-  });
-
-  /* ---------- Cartas: girar al tocar ---------- */
-  const sinsSection = $('[data-sins]');
-  $$('[data-card]').forEach((card) => {
-    card.addEventListener('click', () => {
-      const flipped = card.getAttribute('aria-pressed') === 'true';
-      card.setAttribute('aria-pressed', String(!flipped));
-      if (sinsSection) {
-        sinsSection.classList.add('has-flipped');
-        sinsSection.classList.remove('is-hinting');
-      }
-    });
-  });
-
-  // Amago de giro la primera vez que las cartas entran en vista. Es una
-  // transición (no keyframes): si se toca la carta a mitad del amago, el giro
-  // sigue desde el ángulo en que está en vez de saltar a 0°.
-  const sinsTrack = $('[data-sins-track]');
-  if (sinsTrack) enableDragPan(sinsTrack, 'start');
-  const peek = (card) => {
-    // Dos amagos: va a −28° y vuelve (640 ms cada tramo, ver .card__inner)
-    [[400, true], [1040, false], [2600, true], [3240, false]].forEach(([t, on]) => {
-      setTimeout(() => {
-        if (on && sinsSection.classList.contains('has-flipped')) return;
-        card.classList.toggle('is-peeking', on);
-      }, t);
-    });
-  };
-  if (sinsSection && sinsTrack && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      if (!sinsSection.classList.contains('has-flipped')) {
-        sinsSection.classList.add('is-hinting');
-        const first = $('li:first-child [data-card]', sinsTrack);
-        if (first && !reduceMotion) peek(first);
-      }
-      io.disconnect();
-    }, { threshold: 0.4 });
-    io.observe(sinsTrack);
-  }
-
   /* ---------- Nav sólida al scrollear ---------- */
   const nav = $('[data-nav]');
   let ticking = false;
@@ -612,10 +522,6 @@
     el: $('[data-eye]'), globe: $('[data-eye-globe]'), canvas: $('[data-eye-canvas]'),
     ring: $('[data-eye-ring]'), pupil: $('[data-eye-pupil]'),
     K: 0.6, R1: 0.22, max: 0.2, tilt: 35, glTilt: 40,
-  });
-  createEye({
-    el: $('[data-mini-eye]'), globe: $('[data-mini-globe]'), canvas: $('[data-mini-canvas]'),
-    K: 0.6, R1: 0.22, max: 0.2, tilt: 35, glTilt: 40, still: true,
   });
 
   // El ojo del cierre se abre al entrar en pantalla: arranca cerrado, los

@@ -1,5 +1,5 @@
 /* =========================================================
-   Bosco Studio · Los 7 pecados del marketing
+   Bosco Studio · Estudio creativo
    Mobile-first. Paleta tomada de la Mesa de los Pecados Capitales.
    ========================================================= */
 
@@ -200,10 +200,8 @@ em { font-style: italic; }
   padding-inline: var(--gutter);
   transition: background-color 200ms ease, box-shadow 200ms ease, color 200ms ease, backdrop-filter 200ms ease;
 }
-.nav .brand__eye,
 .nav .btn--small { transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease, transform 160ms var(--ease-out); }
 .nav.is-dark { color: var(--parchment); }
-.nav.is-dark .brand__eye { color: var(--parchment); }
 .nav.is-dark .btn--small { background: var(--parchment); color: var(--ink); border-color: var(--parchment); }
 .nav.is-scrolled.is-dark { background: rgba(28, 23, 18, .88); box-shadow: 0 1px 0 rgba(239, 230, 211, .12); }
 .nav.is-scrolled {
@@ -226,7 +224,7 @@ em { font-style: italic; }
   letter-spacing: -.01em;
 }
 .brand em { font-weight: 400; margin-left: .2em; color: var(--hell); }
-.brand__eye { width: 1.75rem; height: 1.75rem; color: var(--ink); }
+.brand__eye { display: block; width: 1.75rem; height: 1.75rem; border-radius: 50%; }
 
 .nav__links { display: none; }
 
@@ -324,7 +322,10 @@ em { font-style: italic; }
     gap: 3rem;
   }
   .hero::before { background-size: 480px; }
-  .hero__copy { grid-row: 1; grid-column: 1; text-align: left; }
+  .hero__copy { grid-row: 1; grid-column: 1; text-align: left; max-width: 52rem; }
+  .hero__title { font-size: clamp(3.25rem, 7vw, 7.25rem); }
+  .hero__lead { max-width: 30rem; }
+  .hero__title + .hero__lead { margin-top: 2.25rem; }
   .hero__lead { margin-left: 0; }
   .hero__ctas { justify-content: flex-start; }
   .hero__eye-wrap {
@@ -465,280 +466,15 @@ em { font-style: italic; }
   width: max-content;
   animation: marquee 38s linear infinite;
 }
+.marquee__track b { font-weight: inherit; word-spacing: normal; }
+.marquee__track i { font-style: normal; margin-inline: .8em; }
 @keyframes marquee { to { transform: translateX(-50%); } }
-
-/* =========================================================
-   LOS 7 PECADOS
-   ========================================================= */
-.sins {
-  background: var(--table); /* las cartas salen de la misma mesa que el ojo */
-  color: var(--parchment);
-  position: relative;
-}
-.sins__inner::after { /* resplandor de infierno, solo un degradado */
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 45%;
-  background: radial-gradient(ellipse 80% 70% at 50% 100%, rgba(168, 50, 30, .3), transparent 70%);
-  pointer-events: none;
-}
-
-.sins__inner {
-  position: relative;
-  padding-block: var(--section-y);
-}
-
-.sins__head { padding-inline: var(--gutter); max-width: 40rem; box-sizing: content-box; }
-.sins .section-title em { color: var(--flesh); }
-.sins__intro { margin-top: 1.25rem; color: var(--muted-light); max-width: 30rem; }
-
-/* Pista: las cartas se giran */
-.sins__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  align-self: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  white-space: nowrap;
-  margin-top: 1.25rem;
-  padding: .4rem .85rem .4rem .65rem;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  background: rgba(184, 137, 59, .08);
-  color: var(--sun);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: .68rem;
-  line-height: 1.2;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  transition: opacity 400ms var(--ease-out);
-}
-.sins__hint-icon { flex: none; width: 14px; height: 14px; }
-.sins__hint-arrow {
-  display: inline-block;
-  font-size: .85rem;
-  letter-spacing: 0;
-  animation: hint-nudge 1.6s var(--ease-in-out) 4;
-  transition: opacity 300ms var(--ease-out);
-}
-@keyframes hint-nudge {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 4px 0; }
-}
-.sins.has-flipped .sins__hint { opacity: .6; }
-.sins.has-flipped .sins__hint-arrow { animation: none; opacity: 0; }
-@media (max-width: 899px) {
-  .sins__hint-arrow { rotate: 90deg; }
-}
-@media (max-width: 420px) {
-  .sins__hint { font-size: .62rem; letter-spacing: .06em; }
-}
-
-.sins__track {
-  display: flex;
-  gap: 1.25rem;
-  /* Aire vertical para el giro 3D: overflow-x recorta también en Y, y el
-     borde cercano crece ~20% al girar. El margen negativo lo compensa. */
-  --flip-room: 2.5rem;
-  margin-top: calc(2.5rem - var(--flip-room));
-  margin-bottom: calc(-1 * var(--flip-room));
-  padding: calc(1rem + var(--flip-room)) var(--gutter) calc(1.5rem + var(--flip-room));
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.sins__track::-webkit-scrollbar { display: none; }
-.sins__track { position: relative; z-index: 1; }
-.sins__track > li { flex: none; scroll-snap-align: start; }
-
-/* Escritorio: título a la izquierda y carrusel a la derecha. El track ocupa
-   todo el ancho y arranca después del título, así las cartas pasan por debajo
-   de su degradado al arrastrarlas. La página scrollea normal (sin pin). */
-@media (min-width: 900px) {
-  .sins__inner {
-    --pin-gutter: max(clamp(1.25rem, 5vw, 5rem), calc((100vw - 90rem) / 2));
-    --head-w: calc(var(--pin-gutter) + clamp(27rem, 30vw, 34rem));
-    display: grid;
-    grid-template-columns: var(--head-w) 1fr;
-    align-items: center;
-  }
-  .sins__inner::after { z-index: 3; }
-  .sins__head {
-    position: relative;
-    z-index: 2;
-    grid-area: 1 / 1;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    max-width: none;
-    padding: 0 4rem 0 var(--pin-gutter);
-    background: linear-gradient(90deg, var(--table) 85%, rgba(27, 28, 20, 0));
-    pointer-events: none; /* el arrastre también funciona sobre el degradado */
-  }
-  .sins__head > * { pointer-events: auto; }
-  .sins .section-title { font-size: clamp(2.4rem, 4vw, 4.75rem); }
-  /* Cartas más grandes, acotadas por el alto para que no se corten */
-  .sins .card { --w: clamp(17rem, calc(68svh * 5 / 8), 22rem); }
-  .sins__track {
-    grid-area: 1 / 1 / 2 / -1;
-    min-width: 0; /* que la grilla no crezca al ancho de las 7 cartas */
-    margin-block: calc(-1 * var(--flip-room));
-    padding: calc(1.5rem + var(--flip-room)) var(--pin-gutter) calc(2rem + var(--flip-room)) calc(var(--head-w) + 1rem);
-    scroll-padding-inline: calc(var(--head-w) + 1rem) var(--pin-gutter);
-  }
-}
-@media (min-width: 900px) and (pointer: fine) {
-  .sins__track { cursor: grab; }
-  .sins__track.is-panning { cursor: grabbing; user-select: none; }
-  .sins__track.is-panning .card { cursor: grabbing; }
-}
-.sins__track img { -webkit-user-drag: none; }
-
-/* ---------- Carta ---------- */
-.card {
-  --w: clamp(15rem, 72vw, 18.5rem);
-  display: block;
-  width: var(--w);
-  aspect-ratio: 5 / 8;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  perspective: 900px;
-  text-align: left;
-  transition: transform 260ms var(--ease-out);
-}
-.sins__track > li:nth-child(odd) .card { transform: rotate(-1.5deg); }
-.sins__track > li:nth-child(even) .card { transform: rotate(1.5deg) translateY(.75rem); }
-.card:active .card__inner { scale: .98; }
-
-.card__inner {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 640ms cubic-bezier(.65, 0, .35, 1), scale 160ms var(--ease-out);
-  will-change: transform;
-}
-.card[aria-pressed="true"] .card__inner { transform: rotateY(180deg); }
-
-/* Amago de giro en la primera carta: muestra que se dan vuelta.
-   main.js pone y saca .is-peeking; usa la transición de .card__inner,
-   así un toque a mitad del amago gira desde donde está. */
-.card.is-peeking[aria-pressed="false"] .card__inner { transform: rotateY(-28deg); }
-@media (prefers-reduced-motion: reduce) {
-  .sins__hint-arrow { animation: none; }
-  .card.is-peeking[aria-pressed="false"] .card__inner { transform: none; }
-}
-
-.card__face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: .9rem;
-  border-radius: 1rem;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-
-.card__front {
-  background: var(--parchment);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--gold), inset 0 0 0 6px var(--parchment), inset 0 0 0 7px rgba(28, 23, 18, .3), 0 20px 40px -20px rgba(0, 0, 0, .7);
-}
-
-.card__num {
-  align-self: center;
-  font-family: var(--font-display);
-  font-weight: 650;
-  font-size: 1rem;
-  letter-spacing: .12em;
-  color: var(--gold);
-}
-
-.card__art {
-  margin-top: .5rem;
-  display: block;
-  overflow: hidden;
-  border-radius: 999px 999px .35rem .35rem;
-  box-shadow: 0 0 0 1.5px var(--ink);
-  background: var(--parchment-2);
-}
-.card__art img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-
-.card__name {
-  margin-top: .8rem;
-  font-family: var(--font-display);
-  font-weight: 650;
-  font-size: 1.6rem;
-  line-height: 1;
-  text-align: center;
-}
-.card__name i {
-  display: block;
-  margin-top: .3rem;
-  font-weight: 400;
-  font-size: .85rem;
-  letter-spacing: .1em;
-  color: var(--muted);
-}
-
-.card__sin {
-  margin-top: auto;
-  padding: .6rem .25rem .7rem;
-  font-size: .9rem;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--muted);
-}
-
-.card__back {
-  transform: rotateY(180deg);
-  justify-content: center;
-  align-items: center;
-  gap: .9rem;
-  text-align: center;
-  padding: 1.75rem 1.4rem;
-  background:
-    radial-gradient(circle at 50% 30%, rgba(233, 199, 154, .25), transparent 60%),
-    var(--hell);
-  color: var(--parchment);
-  box-shadow: inset 0 0 0 1.5px var(--sun), inset 0 0 0 6px var(--hell), inset 0 0 0 7px rgba(239, 230, 211, .35), 0 20px 40px -20px rgba(0, 0, 0, .7);
-}
-.card__back .card__num { margin-top: 1rem; color: var(--sun); }
-.card__label {
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--sun);
-}
-.card__cure {
-  font-family: var(--font-display);
-  font-weight: 650;
-  font-size: 1.9rem;
-  line-height: 1.02;
-}
-.card__text { font-size: .98rem; line-height: 1.45; color: rgba(239, 230, 211, .88); }
-
-@media (hover: hover) and (pointer: fine) {
-  .sins__track > li .card:hover { transform: rotate(0) translateY(-.5rem); }
-}
 
 /* =========================================================
    SERVICIOS
    ========================================================= */
 .services,
-.combos,
+.premise,
 .agenda,
 .works {
   padding: var(--section-y) var(--gutter);
@@ -814,85 +550,6 @@ em { font-style: italic; }
   .facts { grid-template-columns: repeat(2, minmax(0, 15rem)); }
 }
 
-/* =========================================================
-   COMBOS
-   ========================================================= */
-.combos { background: var(--parchment-2); }
-
-.plans { margin-top: 3rem; }
-.plans__tabs {
-  display: flex;
-  gap: .5rem;
-  padding-bottom: .25rem;
-  border-bottom: 1.5px solid var(--ink);
-}
-@media (hover: hover) and (pointer: fine) {
-  .plans .tab[aria-selected="false"]:hover { background: var(--parchment); }
-}
-
-.combos__grid {
-  margin-top: 2rem;
-  display: grid;
-  gap: 1.25rem;
-}
-
-.combo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 2.75rem 1.4rem 1.4rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 50% 50% 1.25rem 1.25rem / 6rem 6rem 1.25rem 1.25rem; /* arco de ventana flamenca */
-  background: var(--parchment);
-  text-align: center;
-}
-.combo__num {
-  font-family: var(--font-display);
-  font-weight: 650;
-  font-size: 1rem;
-  letter-spacing: .12em;
-  color: var(--sage);
-}
-.combo__title {
-  margin-top: .35rem;
-  font-family: var(--font-display);
-  font-weight: 650;
-  font-size: 1.6rem;
-  line-height: 1.05;
-}
-.combo__list {
-  margin: 1.4rem 0 1.6rem;
-  text-align: left;
-  display: grid;
-  gap: .5rem;
-}
-.combo__list li {
-  position: relative;
-  padding-left: 1.5rem;
-}
-.combo__list li::before {
-  content: "✦";
-  position: absolute;
-  left: 0;
-  color: var(--sage);
-  font-size: .85em;
-  top: .1em;
-}
-.combo .btn { margin-top: auto; }
-
-/* Publicidad: tarjetas en tinta para diferenciarlas de Contenido */
-.combos__grid--3 .combo {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--parchment);
-}
-.combos__grid--3 .combo__num,
-.combos__grid--3 .combo__list li::before { color: var(--flesh); }
-.combos__grid--3 .btn { background: var(--parchment); color: var(--ink); border-color: var(--parchment); }
-@media (hover: hover) and (pointer: fine) {
-  .combos__grid--3 .btn:hover { background: var(--flesh); border-color: var(--flesh); color: var(--ink); }
-}
-
 /* Cambio de pestaña en dos tiempos: el panel viejo sale rápido (JS espera
    140ms antes de mostrar el nuevo) y el nuevo entra escalonado. */
 .panel.is-leaving {
@@ -910,16 +567,13 @@ em { font-style: italic; }
 .panel__lead { --in-y: .375rem; --in-dur: 360ms; --in-delay: 0ms; }
 /* Piezas del carrusel: entran en su sentido (un desplazamiento vertical se recortaría) */
 .rail > li { --in-x: 1.25rem; --in-y: 0; }
-.panel:not([hidden]) :is(.panel__lead, .combo, .rail > li:nth-child(-n+6)) {
+.panel:not([hidden]) :is(.panel__lead, .rail > li:nth-child(-n+6)) {
   animation: tab-in var(--in-dur, 420ms) var(--ease-out) both;
   animation-delay: var(--in-delay, calc(60ms + var(--i, 0) * 60ms));
 }
 /* Escalonado de 3 pasos como mucho: se cambia de pestaña seguido */
-.combo:nth-child(2),
 .rail > li:nth-child(2) { --i: 1; }
-.combo:nth-child(3),
 .rail > li:nth-child(3) { --i: 2; }
-.combo:nth-child(n+4),
 .rail > li:nth-child(n+4) { --i: 3; }
 /* Videos: dos filas, se escalonan por columna */
 .rail--videos > li:nth-child(2) { --i: 0; }
@@ -930,102 +584,13 @@ em { font-style: italic; }
 
 /* Sin entrada: teclado (se repite rápido y reiniciaría) y panel saliendo
    (al quitar data-instant sus piezas la reproducirían) */
-:is([data-instant] .panel, .panel.is-leaving) :is(.panel__lead, .combo, .rail > li) { animation: none !important; }
+:is([data-instant] .panel, .panel.is-leaving) :is(.panel__lead, .rail > li) { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   /* Solo fundidos, sin desplazamiento ni desenfoque */
   .panel.is-leaving { transform: none; filter: none; }
-  .panel:not([hidden]) :is(.combo, .rail > li) { animation: none; }
+  .panel:not([hidden]) :is(.rail > li) { animation: none; }
   @keyframes tab-in { from { opacity: 0; } }
-}
-
-/* <1280px (las tarjetas no entran en una fila): carrusel horizontal en vez
-   de apilarlas. La tarjeta siguiente asoma para mostrar que se puede deslizar. */
-.combos__dots { display: none; }
-@media (max-width: 1279px) {
-  .combos__grid {
-    position: relative; /* offsetLeft de las tarjetas, relativo al carrusel (main.js) */
-    display: flex;
-    gap: 1rem;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: .25rem var(--gutter) 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .combos__grid::-webkit-scrollbar { display: none; }
-  .combo {
-    flex: none;
-    width: min(84%, 20rem);
-    scroll-snap-align: center;
-  }
-  /* Si todas entran (ej. las 3 de Publicidad), quedan centradas; con overflow
-     los márgenes auto valen 0 y el scroll arranca bien (justify-content no). */
-  .combo:first-child { margin-left: auto; }
-  .combo:last-child { margin-right: auto; }
-  /* Entrada en el sentido del carrusel */
-  .combo { --in-x: 1.25rem; --in-y: 0; }
-
-  .combos__dots {
-    display: flex;
-    justify-content: center;
-    gap: .15rem;
-    margin-top: .25rem;
-  }
-  .combos__dot {
-    display: grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  .combos__dot::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--ink);
-    opacity: .25;
-    transition: width 200ms var(--ease-out), opacity 200ms var(--ease-out);
-  }
-  .combos__dot.is-active::before { width: 16px; opacity: 1; }
-  .combos__dots.is-static { visibility: hidden; }
-}
-@media (min-width: 640px) and (max-width: 1279px) {
-  .combo { width: 20rem; }
-}
-@media (max-width: 1279px) and (pointer: fine) {
-  .combos__grid { cursor: grab; }
-  .combos__grid.is-panning { cursor: grabbing; user-select: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .combos__dot::before { transition: none; }
-}
-
-@media (min-width: 1280px) {
-  .combos__grid--5 { grid-template-columns: repeat(5, 1fr); }
-  /* Ads: mismo ancho que una tarjeta de 5 columnas, centradas */
-  .combos__grid--3 {
-    grid-template-columns: repeat(3, calc((100% - 4 * 1.25rem) / 5));
-    justify-content: center;
-  }
-  /* Mismo alto en ambas pestañas: los dos paneles comparten celda y el
-     oculto sigue ocupando lugar (invisible), así la fila toma el alto
-     del panel más alto y las tarjetas se estiran a ese alto. */
-  .js .plans { display: grid; }
-  .js .plans .panel {
-    grid-area: 2 / 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .js .plans .panel[hidden] { visibility: hidden; pointer-events: none; }
-  .js .plans .combos__grid { flex: 1; }
 }
 
 /* =========================================================
@@ -1117,7 +682,6 @@ em { font-style: italic; }
    regla, así el recorte sigue coincidiendo con las pestañas reales. */
 @media (max-width: 599px) {
   .portfolio__tabs,
-  .plans__tabs,
   .tabs__clip { gap: .125rem; }
   .tab {
     flex: 1 1 auto;
@@ -1497,7 +1061,7 @@ html.is-modal-open { overflow: hidden; }
 .closing > * { position: relative; }
 
 .closing__eye { display: flex; justify-content: center; }
-/* Mismo ojo que el hero (encuadre, esfera, sombra), pero quieto. */
+/* Logo quieto con sombra; los párpados lo abren al entrar. */
 .mini-eye {
   position: relative;
   width: clamp(5rem, 12vw, 7rem);
@@ -1509,6 +1073,8 @@ html.is-modal-open { overflow: hidden; }
   box-shadow: 0 0 0 1.5px rgba(28, 23, 18, .55), 0 20px 40px -18px rgba(0, 0, 0, .7);
   -webkit-mask-image: -webkit-radial-gradient(white, black);
 }
+/* Cubre el recuadro: el logo ya viene recortado en círculo. */
+.mini-eye__logo { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Párpados del color del fondo: cerrado, el ojo no se ve; al entrar se abre. */
 .mini-eye .eye__lid { background: var(--ink); }
 
@@ -1628,15 +1194,6 @@ html.is-modal-open { overflow: hidden; }
   .js [data-reveal],
   .js [data-hero-item] { transform: none; }
 
-  /* La carta cambia de cara con un fundido en lugar de girar */
-  .card__inner { transition: none; }
-  .card[aria-pressed="true"] .card__inner { transform: none; }
-  .card__face { transition: opacity 200ms ease; }
-  .card__back { transform: none; opacity: 0; }
-  .card[aria-pressed="true"] .card__back { opacity: 1; }
-  .card[aria-pressed="true"] .card__front { opacity: 0; }
-
-  .card,
   .btn { transition-property: background-color, color, border-color; }
   .video img, .video__play { transition: opacity 200ms ease; }
   .agenda-modal,
@@ -1656,10 +1213,77 @@ html.is-modal-open { overflow: hidden; }
 /* Anclas de la nav: compensar el padding superior para que el eyebrow
    quede justo debajo de la nav, no a un padding entero de distancia */
 .services,
-.combos,
+.premise,
 .agenda,
 .works,
 .closing,
-.sins {
+.studio {
   scroll-margin-top: calc(var(--anchor-gap) - var(--section-y));
 }
+
+/* =========================================================
+   EL ESTUDIO
+   ========================================================= */
+.studio {
+  position: relative;
+  padding: var(--section-y) var(--gutter);
+  background: var(--table);
+  color: var(--parchment);
+}
+.studio::after { /* resplandor de infierno, solo un degradado */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: radial-gradient(ellipse 80% 70% at 50% 100%, rgba(168, 50, 30, .3), transparent 70%);
+  pointer-events: none;
+}
+.studio__inner { position: relative; z-index: 1; max-width: 72rem; margin-inline: auto; }
+.studio .section-title em { color: var(--flesh); }
+.studio .section-title { font-size: clamp(2rem, 5vw, 3.5rem); }
+.studio__cols {
+  display: grid;
+  gap: 1.5rem 3rem;
+  margin-top: 2rem;
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  line-height: 1.6;
+}
+.studio__body p + p { margin-top: .75rem; }
+@media (min-width: 48rem) { .studio__cols { grid-template-columns: 1fr 1fr; } }
+
+/* =========================================================
+   NUESTRA PREMISA
+   ========================================================= */
+.premise {
+  padding: var(--section-y) var(--gutter);
+  background: var(--table);
+  color: var(--parchment);
+}
+.premise__inner { max-width: 72rem; margin-inline: auto; }
+.premise .section-title { font-size: clamp(2rem, 5vw, 3.5rem); }
+.premise .section-title em { color: var(--flesh); }
+.premise__pair {
+  display: grid;
+  gap: 1.75rem 1.25rem;
+  margin-top: 2.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .15);
+}
+.premise__img {
+  aspect-ratio: 4 / 3;
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, .06) center / cover no-repeat;
+}
+.premise__img { overflow: hidden; }
+.premise__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.premise__card h3 { margin-top: 1.1rem; font-family: var(--font-display); font-weight: 650; font-size: 1.25rem; }
+.premise__card p { margin-top: .4rem; opacity: .8; }
+.premise__body { display: grid; gap: 1rem; margin-top: 2.5rem; max-width: 48rem; line-height: 1.6; }
+.premise__quote {
+  margin-top: 2.5rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--flesh);
+}
+@media (min-width: 48rem) { .premise__pair { grid-template-columns: 1fr 1fr; } }
