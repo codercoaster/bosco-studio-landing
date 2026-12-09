@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,400&family=Manrope:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <!-- La rueda del ojo: que baje ya, así la esfera WebGL está lista para la intro. -->
-  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/eye/wheel-600.webp 600w, assets/img/eye/wheel-1000.webp 1000w" imagesizes="(min-width: 900px) 40vw, 76vw" fetchpriority="high">
+  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/eye/eye-600.webp 600w, assets/img/eye/eye-1000.webp 1000w" imagesizes="(min-width: 900px) 40vw, 76vw" fetchpriority="high">
 
   <!-- Las animaciones de entrada solo se preparan si hay JS; sin JS todo se ve igual. -->
   <script>
@@ -49,8 +49,6 @@
         <li><a href="#estudio">El estudio</a></li>
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#premisa">Premisa</a></li>
-        <li><a href="#agenda">Agenda</a></li>
-        <li><a href="#trabajos">Trabajos</a></li>
       </ul>
     </nav>
     <a class="btn btn--small" href="https://wa.me/5491138318534" data-wa="Hola Bosco Studio! Quiero pedir una cotización." target="_blank" rel="noopener" data-dilate>Cotizar</a>
@@ -62,14 +60,12 @@
     <section class="hero" id="top" data-hero>
       <div class="hero__eye-wrap">
         <div class="eye" data-eye aria-hidden="true">
-          <!-- Rueda real de la Mesa de los Pecados Capitales (El Bosco, Museo del Prado) -->
+          <!-- Textura del ojo: el logo (pupila y brillo ya vienen pintados). Ver scripts/build-logo.sh -->
           <div class="eye__globe" data-eye-globe>
           <picture class="eye__wheel" data-eye-ring>
-            <source type="image/webp" srcset="assets/img/eye/wheel-600.webp 600w, assets/img/eye/wheel-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 76vw">
-            <img src="assets/img/eye/wheel-600.jpg" srcset="assets/img/eye/wheel-600.jpg 600w, assets/img/eye/wheel-1000.jpg 1000w" sizes="(min-width: 900px) 40vw, 76vw" width="1000" height="1000" alt="" fetchpriority="high" decoding="async">
+            <source type="image/webp" srcset="assets/img/eye/eye-600.webp 600w, assets/img/eye/eye-1000.webp 1000w" sizes="(min-width: 900px) 40vw, 76vw">
+            <img src="assets/img/eye/eye-600.jpg" srcset="assets/img/eye/eye-600.jpg 600w, assets/img/eye/eye-1000.jpg 1000w" sizes="(min-width: 900px) 40vw, 76vw" width="1000" height="1000" alt="" fetchpriority="high" decoding="async">
           </picture>
-          <div class="eye__pupil" data-eye-pupil></div>
-          <span class="eye__glint" data-eye-glint></span>
           </div>
           <canvas class="eye__canvas" data-eye-canvas></canvas>
         </div>
@@ -80,9 +76,6 @@
         <h1 class="hero__title" data-hero-item>Una forma diferente de <em>mirar.</em></h1>
         <p class="hero__lead" data-hero-item>Creatividad, comunicación y desarrollo digital.</p>
         <p class="hero__lead" data-hero-item>Construimos experiencias que conectan marcas, personas y negocios.</p>
-        <div class="hero__ctas" data-hero-item>
-          <a class="btn" href="#trabajos" data-dilate>Conocé nuestros trabajos</a>
-        </div>
       </div>
 
       <div class="marquee" aria-hidden="true">
@@ -201,367 +194,6 @@
       </div>
     </section>
 
-    <!-- ============ AGENDA ============ -->
-    <section class="agenda" id="agenda">
-      <header class="section-head">
-        <p class="eyebrow" data-reveal>IV · La consulta</p>
-        <h2 class="section-title" data-reveal>Agendá tu<br><em>asesoría gratuita</em></h2>
-        <p class="section-lead" data-reveal>Elegí el horario en que podamos llamarte. Charlamos sobre tu negocio y te contamos cómo podemos ayudarte.</p>
-      </header>
-      <div class="agenda__card" data-reveal>
-        <ul class="agenda__facts">
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span><strong>30 minutos</strong>Sin compromiso</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
-            <span><strong>Por teléfono</strong>Te llamamos nosotros</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-            <span><strong>Gratis</strong>Lunes a viernes</span>
-          </li>
-        </ul>
-        <div class="agenda__cta">
-          <a class="btn" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ26usBY_-jBS3VSNjpv2R3RBYax8aJzMFfs2g7GmGx8q36ThEBeLbBzRV3rhDRizj3ZusGk_NRo?gv=true" target="_blank" rel="noopener" data-agenda-open>Elegir horario</a>
-          <p class="agenda__alt">o <a href="https://wa.me/5491138318534" data-wa="Hola Bosco Studio! Quiero agendar mi asesoría gratuita." target="_blank" rel="noopener">escribinos por WhatsApp</a></p>
-        </div>
-      </div>
-      <dialog class="agenda-modal" aria-labelledby="agenda-modal-title" data-agenda-modal>
-        <div class="agenda-modal__bar">
-          <p class="agenda-modal__title" id="agenda-modal-title">Elegí tu horario</p>
-          <a class="agenda-modal__ext" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ26usBY_-jBS3VSNjpv2R3RBYax8aJzMFfs2g7GmGx8q36ThEBeLbBzRV3rhDRizj3ZusGk_NRo?gv=true" target="_blank" rel="noopener">Abrir en otra pestaña</a>
-          <button class="agenda-modal__close" type="button" aria-label="Cerrar" data-agenda-close>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-        </div>
-        <div class="agenda-modal__body" data-agenda-body></div>
-      </dialog>
-    </section>
-
-    <!-- ============ RESULTADOS + TRABAJOS ============ -->
-    <section class="works" id="trabajos">
-      <header class="section-head">
-        <p class="eyebrow" data-reveal>V · Las pruebas</p>
-        <h2 class="section-title" data-reveal>Más interacción,<br><em>más ventas</em></h2>
-      </header>
-
-      <!-- TODO: confirmar valores reales con el cliente (ver docs/contenido-pendiente.md) -->
-      <div class="stats">
-        <div class="stat" data-reveal>
-          <p class="stat__num"><span data-count="98">98</span>%</p>
-          <p class="stat__label">Clientes satisfechos</p>
-        </div>
-        <div class="stat" data-reveal>
-          <p class="stat__num">+<span data-count="40">40</span>%</p>
-          <p class="stat__label">Conversión de ventas</p>
-        </div>
-      </div>
-
-      <div class="portfolio" data-tabs>
-        <div class="portfolio__tabs" role="tablist" aria-label="Portfolio">
-          <button class="tab" type="button" role="tab" id="tab-contenido" aria-controls="panel-contenido" aria-selected="true">Contenido</button>
-          <button class="tab" type="button" role="tab" id="tab-redes" aria-controls="panel-redes" aria-selected="false" tabindex="-1">Comunicación digital</button>
-          <button class="tab" type="button" role="tab" id="tab-tiendas" aria-controls="panel-tiendas" aria-selected="false" tabindex="-1">Tiendas</button>
-        </div>
-
-        <div class="panel" role="tabpanel" id="panel-contenido" aria-labelledby="tab-contenido" tabindex="0">
-          <p class="panel__lead">Contenido para redes, audiovisuales, stories y posts para atraer clientes. El contenido es la madre de todo éxito en ventas.</p>
-          <div class="rail-wrap">
-            <ul class="rail rail--videos" data-rail tabindex="0" aria-label="Videos de contenido">
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=3SLzdUQ9U9E" target="_blank" rel="noopener" data-yt="3SLzdUQ9U9E">
-                <img src="https://i.ytimg.com/vi/3SLzdUQ9U9E/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 1 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=2s03o9WssPA" target="_blank" rel="noopener" data-yt="2s03o9WssPA">
-                <img src="https://i.ytimg.com/vi/2s03o9WssPA/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 2 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=0QW6EUsBSPM" target="_blank" rel="noopener" data-yt="0QW6EUsBSPM">
-                <img src="https://i.ytimg.com/vi/0QW6EUsBSPM/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 3 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=1sPPLtC-3yo" target="_blank" rel="noopener" data-yt="1sPPLtC-3yo">
-                <img src="https://i.ytimg.com/vi/1sPPLtC-3yo/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 4 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=OGdhTKP7ksE" target="_blank" rel="noopener" data-yt="OGdhTKP7ksE">
-                <img src="https://i.ytimg.com/vi/OGdhTKP7ksE/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 5 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=tSOOXNvLehI" target="_blank" rel="noopener" data-yt="tSOOXNvLehI">
-                <img src="https://i.ytimg.com/vi/tSOOXNvLehI/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 6 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=izxO69OUpVg" target="_blank" rel="noopener" data-yt="izxO69OUpVg">
-                <img src="https://i.ytimg.com/vi/izxO69OUpVg/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 7 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=1i4bxSScMFs" target="_blank" rel="noopener" data-yt="1i4bxSScMFs">
-                <img src="https://i.ytimg.com/vi/1i4bxSScMFs/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 8 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=urkcXCQL0QQ" target="_blank" rel="noopener" data-yt="urkcXCQL0QQ">
-                <img src="https://i.ytimg.com/vi/urkcXCQL0QQ/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 9 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=Ho6j_Az7Kak" target="_blank" rel="noopener" data-yt="Ho6j_Az7Kak">
-                <img src="https://i.ytimg.com/vi/Ho6j_Az7Kak/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 10 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=JHm33EFcDus" target="_blank" rel="noopener" data-yt="JHm33EFcDus">
-                <img src="https://i.ytimg.com/vi/JHm33EFcDus/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 11 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=Ba1dfKe0cnE" target="_blank" rel="noopener" data-yt="Ba1dfKe0cnE">
-                <img src="https://i.ytimg.com/vi/Ba1dfKe0cnE/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 12 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=QHSIN1iv5Tg" target="_blank" rel="noopener" data-yt="QHSIN1iv5Tg">
-                <img src="https://i.ytimg.com/vi/QHSIN1iv5Tg/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 13 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=97r1YAnWBJs" target="_blank" rel="noopener" data-yt="97r1YAnWBJs">
-                <img src="https://i.ytimg.com/vi/97r1YAnWBJs/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 14 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=Fzrm5dBXJAY" target="_blank" rel="noopener" data-yt="Fzrm5dBXJAY">
-                <img src="https://i.ytimg.com/vi/Fzrm5dBXJAY/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 15 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=pbKTXaW2frA" target="_blank" rel="noopener" data-yt="pbKTXaW2frA">
-                <img src="https://i.ytimg.com/vi/pbKTXaW2frA/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 16 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=QvGy4fYcG3w" target="_blank" rel="noopener" data-yt="QvGy4fYcG3w">
-                <img src="https://i.ytimg.com/vi/QvGy4fYcG3w/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 17 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=0fKRy7amRcc" target="_blank" rel="noopener" data-yt="0fKRy7amRcc">
-                <img src="https://i.ytimg.com/vi/0fKRy7amRcc/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 18 de contenido en YouTube</span>
-              </a>
-            </li>
-            <li>
-              <a class="video" href="https://www.youtube.com/watch?v=0L2hMEY3XsM" target="_blank" rel="noopener" data-yt="0L2hMEY3XsM">
-                <img src="https://i.ytimg.com/vi/0L2hMEY3XsM/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt="">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="sr-only">Ver video 19 de contenido en YouTube</span>
-              </a>
-            </li>
-          </ul>
-            <div class="rail__controls" data-rail-controls hidden>
-              <div class="rail__scrub" data-rail-scrub role="slider" tabindex="0" aria-label="Progreso del carrusel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <span class="rail__thumb" data-rail-thumb></span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" role="tabpanel" id="panel-redes" aria-labelledby="tab-redes" tabindex="0">
-          <p class="panel__lead">Mirá las cuentas que gestionamos para nuestros clientes.</p>
-          <div class="rail-wrap">
-            <ul class="rail rail--phones" data-rail tabindex="0" aria-label="Cuentas de redes sociales">
-            <li>
-              <figure class="shot shot--phone">
-                <picture>
-                  <source srcset="assets/img/work/redes-karis.webp" type="image/webp">
-                  <img src="assets/img/work/redes-karis.png" width="406" height="750" loading="lazy" decoding="async" alt="Cuenta de Instagram de Karis Nutrición Integral">
-                </picture>
-                <figcaption>Karis Nutrición Integral</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--phone">
-                <picture>
-                  <source srcset="assets/img/work/redes-harm.webp" type="image/webp">
-                  <img src="assets/img/work/redes-harm.png" width="406" height="750" loading="lazy" decoding="async" alt="Cuenta de Instagram de Harm &amp; Ease">
-                </picture>
-                <figcaption>Harm &amp; Ease</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--phone">
-                <picture>
-                  <source srcset="assets/img/work/redes-monkeys.webp" type="image/webp">
-                  <img src="assets/img/work/redes-monkeys.png" width="406" height="750" loading="lazy" decoding="async" alt="Cuenta de Instagram de The Monkey's Cultural House">
-                </picture>
-                <figcaption>The Monkey's Cultural House</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--phone">
-                <picture>
-                  <source srcset="assets/img/work/redes-music.webp" type="image/webp">
-                  <img src="assets/img/work/redes-music.png" width="406" height="750" loading="lazy" decoding="async" alt="Cuenta de Instagram de Mundos Music">
-                </picture>
-                <figcaption>Mundos Music</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--phone">
-                <picture>
-                  <source srcset="assets/img/work/inagua.webp" type="image/webp">
-                  <img src="assets/img/work/inagua.png" width="406" height="750" loading="lazy" decoding="async" alt="Cuenta de Instagram de Inagua Mantenimiento de Piscinas">
-                </picture>
-                <figcaption>Inagua Mantenimiento de Piscinas</figcaption>
-              </figure>
-            </li>
-          </ul>
-            <div class="rail__controls" data-rail-controls hidden>
-              <div class="rail__scrub" data-rail-scrub role="slider" tabindex="0" aria-label="Progreso del carrusel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <span class="rail__thumb" data-rail-thumb></span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" role="tabpanel" id="panel-tiendas" aria-labelledby="tab-tiendas" tabindex="0">
-          <p class="panel__lead">Mirá las tiendas de los que ya están vendiendo por internet. Vender con tu tienda online hoy es la única opción.</p>
-          <div class="rail-wrap">
-            <ul class="rail rail--laptops" data-rail tabindex="0" aria-label="Tiendas online">
-            <li>
-              <figure class="shot shot--laptop">
-                <picture>
-                  <source srcset="assets/img/work/tienda-saladita.webp" type="image/webp">
-                  <img src="assets/img/work/tienda-saladita.png" width="800" height="476" loading="lazy" decoding="async" alt="Tienda online de Saladita">
-                </picture>
-                <figcaption>Saladita</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--laptop">
-                <picture>
-                  <source srcset="assets/img/work/tienda-aim.webp" type="image/webp">
-                  <img src="assets/img/work/tienda-aim.png" width="800" height="476" loading="lazy" decoding="async" alt="Tienda online de Aim Padel Store">
-                </picture>
-                <figcaption>Aim Padel Store</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--laptop">
-                <picture>
-                  <source srcset="assets/img/work/tienda-hache.webp" type="image/webp">
-                  <img src="assets/img/work/tienda-hache.png" width="800" height="476" loading="lazy" decoding="async" alt="Tienda online de Hache Indumentaria">
-                </picture>
-                <figcaption>Hache Indumentaria</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--laptop">
-                <picture>
-                  <source srcset="assets/img/work/tienda-colorin.webp" type="image/webp">
-                  <img src="assets/img/work/tienda-colorin.png" width="800" height="476" loading="lazy" decoding="async" alt="Tienda online de Colorín Colorado">
-                </picture>
-                <figcaption>Colorín Colorado</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--laptop">
-                <picture>
-                  <source srcset="assets/img/work/tienda-wild.webp" type="image/webp">
-                  <img src="assets/img/work/tienda-wild.png" width="800" height="476" loading="lazy" decoding="async" alt="Tienda online de Wild">
-                </picture>
-                <figcaption>Wild</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--laptop">
-                <picture>
-                  <source srcset="assets/img/work/tienda-gac.webp" type="image/webp">
-                  <img src="assets/img/work/tienda-gac.png" width="800" height="476" loading="lazy" decoding="async" alt="Tienda online de GAC">
-                </picture>
-                <figcaption>GAC</figcaption>
-              </figure>
-            </li>
-            <li>
-              <figure class="shot shot--laptop">
-                <picture>
-                  <source srcset="assets/img/work/tienda-nutricion.webp" type="image/webp">
-                  <img src="assets/img/work/tienda-nutricion.png" width="800" height="476" loading="lazy" decoding="async" alt="Tienda online de Tienda de productos proteicos">
-                </picture>
-                <figcaption>Tienda de productos proteicos</figcaption>
-              </figure>
-            </li>
-          </ul>
-            <div class="rail__controls" data-rail-controls hidden>
-              <div class="rail__scrub" data-rail-scrub role="slider" tabindex="0" aria-label="Progreso del carrusel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <span class="rail__thumb" data-rail-thumb></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <figure class="quote" data-reveal>
-        <picture class="quote__img">
-          <source srcset="assets/img/work/inagua.webp" type="image/webp">
-          <img src="assets/img/work/inagua.png" width="406" height="750" loading="lazy" decoding="async" alt="Cuenta de Instagram de Inagua Mantenimiento de Piscinas">
-        </picture>
-        <div>
-          <blockquote>
-            <!-- TODO: el original dice "con Mundo Freelance"; confirmar redacción con la nueva marca -->
-            <p>“Trabajamos con Bosco Studio hace un año, hemos conseguido mejorar muchísimo el contenido y la comunicación en redes y fuimos logrando más ventas en el mundo online.”</p>
-          </blockquote>
-          <figcaption><strong>Lucas Villalba</strong> · Dueño de Inagua Mantenimiento de Piscinas</figcaption>
-        </div>
-      </figure>
-    </section>
-
     <!-- ============ CIERRE ============ -->
     <section class="closing" id="contacto" data-dark>
       <div class="closing__eye" aria-hidden="true">
@@ -572,10 +204,9 @@
         </div>
       </div>
       <h2 class="closing__title" data-reveal>¿Trabajamos?</h2>
-      <p class="closing__text" data-reveal>Escribinos y te asesoramos sobre cómo aumentar tus ventas. La primera asesoría es gratis: no te quedes con dudas, informate y crecé.</p>
+      <p class="closing__text" data-reveal>Escribinos y te asesoramos sobre cómo aumentar tus ventas.</p>
       <div class="closing__ctas" data-reveal>
-        <a class="btn btn--light" href="https://wa.me/5491138318534" data-wa="Hola Bosco Studio! Quiero mi asesoría gratuita." target="_blank" rel="noopener">Contactar por WhatsApp</a>
-        <a class="btn btn--ghost-light" href="#agenda">Agendar una llamada</a>
+        <a class="btn btn--light" href="https://wa.me/5491138318534" data-wa="Hola Bosco Studio! Quiero más info." target="_blank" rel="noopener">Contactar por WhatsApp</a>
       </div>
     </section>
   </main>

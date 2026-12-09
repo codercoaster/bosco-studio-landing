@@ -43,301 +43,6 @@
     location.assign(location.pathname + location.search); // sin #hash
   });
 
-  /* ---------- Portfolio: pestañas (patrón ARIA tabs) ---------- */
-  $$('[data-tabs]').forEach((box) => {
-    const tabs = $$('[role="tab"]', box);
-    const list = $('[role="tablist"]', box);
-
-    // Capa "activa" duplicada y recortada a la pestaña elegida (ver .tabs__clip)
-    let clip = null;
-    let current = null;
-    if (list && 'clipPath' in document.documentElement.style) {
-      clip = document.createElement('div');
-      clip.className = 'tabs__clip';
-      clip.setAttribute('aria-hidden', 'true');
-      tabs.forEach((t) => {
-        const s = document.createElement('span');
-        s.className = 'tab';
-        s.textContent = t.textContent;
-        clip.appendChild(s);
-      });
-      list.appendChild(clip);
-      list.classList.add('has-clip');
-    }
-    const placeClip = (tab, animate) => {
-      if (!clip || !tab) return;
-      const W = clip.offsetWidth;
-      const H = clip.offsetHeight;
-      const x = tab.offsetLeft;
-      const y = tab.offsetTop;
-      const w = tab.offsetWidth;
-      const h = tab.offsetHeight;
-      if (!animate) clip.style.transition = 'none';
-      clip.style.clipPath = `inset(${y}px ${W - x - w}px ${H - y - h}px ${x}px round .75rem .75rem 0 0)`;
-      if (!animate) { clip.offsetWidth; clip.style.transition = ''; } // fuerza el estilo antes de restaurar
-    };
-    if (clip && 'ResizeObserver' in window) new ResizeObserver(() => placeClip(current, false)).observe(list);
-    if (clip && document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeClip(current, false));
-
-    const panelOf = (t) => document.getElementById(t.getAttribute('aria-controls'));
-    const LEAVE_MS = 140; // = transición de .panel.is-leaving (styles.css)
-    let swapTimer = 0;
-    const swap = (tab) => {
-      clearTimeout(swapTimer);
-      swapTimer = 0;
-      tabs.forEach((t) => {
-        const p = panelOf(t);
-        p.classList.remove('is-leaving');
-        p.hidden = t !== tab;
-      });
-      // El alto de la página cambia: recalcular los disparadores de scroll.
-      if (window.ScrollTrigger) requestAnimationFrame(() => window.ScrollTrigger.refresh());
-    };
-
-    const select = (tab, focus, initial) => {
-      // Teclado (o carga inicial): cambio instantáneo, sin animar
-      const instant = Boolean(focus || initial);
-      box.toggleAttribute('data-instant', instant);
-      const prev = current;
-      current = tab;
-      // La pestaña y el indicador cambian ya: el recorte viaja mientras sale el panel viejo
-      placeClip(tab, !instant);
-      tabs.forEach((t) => {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-      });
-      if (focus) tab.focus();
-
-      if (instant || !prev || prev === tab) { swap(tab); return; }
-      // Clic durante la salida: el panel viejo sigue saliendo y al terminar entra la última elegida
-      if (swapTimer) return;
-      panelOf(prev).classList.add('is-leaving');
-      swapTimer = setTimeout(() => swap(current), LEAVE_MS);
-    };
-    // Sin JS se ven los tres paneles uno debajo del otro; con JS, solo el activo.
-    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false, true);
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab));
-      tab.addEventListener('keydown', (e) => {
-        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-        if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
-        if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
-        if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
-      });
-    });
-  });
-
-  /* ---------- Videos livianos: el iframe de YouTube se carga recién al tocar ---------- */
-  $$('[data-yt]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      // La miniatura queda de fondo mientras carga YouTube: sin flash negro.
-      const player = document.createElement('div');
-      player.className = 'video video--playing';
-      const thumb = $('img', link);
-      const play = $('.video__play', link);
-      if (thumb) player.appendChild(thumb.cloneNode());
-      if (play) player.appendChild(play.cloneNode(true));
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.yt}?autoplay=1&rel=0`;
-      iframe.title = link.textContent.trim() || 'Video de YouTube';
-      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      iframe.allowFullscreen = true;
-      iframe.className = 'video__frame';
-      iframe.addEventListener('load', () => player.classList.add('is-loaded'), { once: true });
-      player.appendChild(iframe);
-      link.replaceWith(player);
-      iframe.focus();
-    });
-  });
-
-  /* ---------- Agenda: el calendario de Google se abre en un modal ----------
-     Sin <dialog> (o sin JS) el botón abre Google en otra pestaña. */
-  const agendaModal = $('[data-agenda-modal]');
-  if (agendaModal && typeof agendaModal.showModal === 'function') {
-    const body = $('[data-agenda-body]', agendaModal);
-    $$('[data-agenda-open]').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (!body.firstChild) {
-          const iframe = document.createElement('iframe');
-          iframe.src = link.href;
-          iframe.title = 'Agenda de Google Calendar para reservar una asesoría gratuita';
-          iframe.addEventListener('load', () => body.classList.add('is-loaded'), { once: true });
-          body.appendChild(iframe);
-        }
-        agendaModal.showModal();
-        root.classList.add('is-modal-open');
-      });
-    });
-    $('[data-agenda-close]', agendaModal).addEventListener('click', () => agendaModal.close());
-    // Click en el fondo oscuro (fuera de la caja) cierra
-    agendaModal.addEventListener('click', (e) => { if (e.target === agendaModal) agendaModal.close(); });
-    agendaModal.addEventListener('close', () => root.classList.remove('is-modal-open'));
-  }
-
-  /* ---------- Arrastrar carruseles con el mouse ----------
-     En touch el scroll nativo ya lo hace. align: dónde encaja cada ítem al
-     soltar, igual que su scroll-snap-align ('start' o 'center'). */
-  const enableDragPan = (rail, align = 'center') => {
-    const behavior = reduceMotion ? 'auto' : 'smooth';
-    const maxScroll = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
-    const snapPoints = () => {
-      const box = rail.getBoundingClientRect();
-      const base = box.left + rail.clientLeft - rail.scrollLeft;
-      const padStart = parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
-      return [...rail.children].map((li) => {
-        const r = li.getBoundingClientRect();
-        return align === 'start'
-          ? r.left - base - padStart
-          : r.left - base + r.width / 2 - rail.clientWidth / 2;
-      });
-    };
-    const settle = (target) => {
-      const max = maxScroll();
-      const nearest = snapPoints().reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a), Infinity);
-      const left = Math.min(max, Math.max(0, nearest));
-      let done = false;
-      const restore = () => { if (!done) { done = true; rail.style.scrollSnapType = ''; } };
-      if ('onscrollend' in window && Math.abs(left - rail.scrollLeft) > 1) {
-        rail.addEventListener('scrollend', restore, { once: true });
-      }
-      setTimeout(restore, reduceMotion ? 0 : 800); // respaldo si scrollend no llega
-      rail.scrollTo({ left, behavior });
-    };
-    let pan = null;
-    let suppressClick = false;
-    rail.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || maxScroll() < 2) return;
-      pan = { x: e.clientX, start: rail.scrollLeft, moved: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
-    });
-    rail.addEventListener('pointermove', (e) => {
-      if (!pan) return;
-      const dx = e.clientX - pan.x;
-      if (!pan.moved) {
-        if (Math.abs(dx) < 6) return; // umbral: un click quieto sigue siendo click
-        pan.moved = true;
-        try { rail.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya liberado */ }
-        rail.classList.add('is-panning');
-        rail.style.scrollSnapType = 'none';
-      }
-      const dt = Math.max(1, e.timeStamp - pan.lastT);
-      pan.v = 0.8 * ((e.clientX - pan.lastX) / dt) + 0.2 * pan.v; // px/ms suavizado
-      pan.lastX = e.clientX;
-      pan.lastT = e.timeStamp;
-      rail.scrollLeft = pan.start - dx;
-    });
-    const endPan = (e) => {
-      if (!pan) return;
-      const { moved, v, lastT } = pan;
-      pan = null;
-      if (!moved) return;
-      rail.classList.remove('is-panning');
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 0);
-      // Inercia: proyectar según la velocidad del flick (si el mouse se quedó quieto, sin impulso)
-      const fling = e.timeStamp - lastT > 80 ? 0 : -v * 220;
-      settle(rail.scrollLeft + fling);
-    };
-    rail.addEventListener('pointerup', endPan);
-    rail.addEventListener('pointercancel', endPan);
-    // Un arrastre no debe abrir el video ni girar la carta que quedó debajo del cursor
-    rail.addEventListener('click', (e) => {
-      if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); }
-    }, true);
-    rail.addEventListener('dragstart', (e) => e.preventDefault());
-  };
-
-  /* ---------- Portfolio: carruseles con barra de progreso arrastrable ----------
-     Sin JS se scrollean igual con dedo/trackpad; la barra solo aparece con JS. */
-  $$('[data-rail]').forEach((rail) => {
-    const wrap = rail.parentElement;
-    const controls = $('[data-rail-controls]', wrap);
-    const scrub = $('[data-rail-scrub]', wrap);
-    const thumb = $('[data-rail-thumb]', wrap);
-    if (!controls || !scrub || !thumb) return;
-
-    const maxScroll = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
-    const geom = () => {
-      const trackW = scrub.clientWidth;
-      const thumbW = Math.max(40, trackW * (rail.clientWidth / rail.scrollWidth));
-      return { trackW, thumbW, room: Math.max(1, trackW - thumbW) };
-    };
-
-    const update = () => {
-      const max = maxScroll();
-      // Todo entra: la fila se vuelve invisible pero conserva su alto (las 3 pestañas miden igual)
-      controls.classList.toggle('is-static', max < 2);
-      if (max < 2) return;
-      const { thumbW, room } = geom();
-      const progress = Math.min(1, Math.max(0, rail.scrollLeft / max));
-      thumb.style.setProperty('--thumb-w', `${thumbW}px`);
-      thumb.style.setProperty('--thumb-x', `${progress * room}px`);
-      scrub.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-    };
-    let ticking = false;
-    const schedule = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => { ticking = false; update(); });
-    };
-
-    const behavior = reduceMotion ? 'auto' : 'smooth';
-    const go = (dir) => rail.scrollBy({ left: dir * rail.clientWidth * 0.85, behavior });
-
-    // Arrastrar la barra mueve el carrusel en vivo (scrub)
-    let drag = null;
-    scrub.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      const { thumbW, room } = geom();
-      const box = scrub.getBoundingClientRect();
-      const thumbX = (rail.scrollLeft / (maxScroll() || 1)) * room;
-      let grab = e.clientX - box.left - thumbX;
-      // Tocar la pista fuera del thumb: saltar para centrarlo bajo el dedo
-      if (grab < 0 || grab > thumbW) grab = thumbW / 2;
-      drag = { left: box.left, grab, room };
-      scrub.setPointerCapture(e.pointerId);
-      scrub.classList.add('is-dragging');
-      rail.style.scrollSnapType = 'none'; // el snap pelearía con el arrastre
-      move(e);
-    });
-    const move = (e) => {
-      if (!drag) return;
-      const x = Math.min(drag.room, Math.max(0, e.clientX - drag.left - drag.grab));
-      rail.scrollLeft = (x / drag.room) * maxScroll();
-    };
-    const end = () => {
-      if (!drag) return;
-      drag = null;
-      scrub.classList.remove('is-dragging');
-      rail.style.scrollSnapType = ''; // al restaurarlo, se acomoda a la tarjeta más cercana
-    };
-    scrub.addEventListener('pointermove', move);
-    scrub.addEventListener('pointerup', end);
-    scrub.addEventListener('pointercancel', end);
-
-    scrub.addEventListener('keydown', (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (step) { e.preventDefault(); go(step); }
-      if (e.key === 'Home') { e.preventDefault(); rail.scrollTo({ left: 0, behavior }); }
-      if (e.key === 'End') { e.preventDefault(); rail.scrollTo({ left: maxScroll(), behavior }); }
-    });
-
-    enableDragPan(rail, 'center');
-
-    rail.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    // El panel arranca oculto (pestañas) y las imágenes cargan tarde: re-medir al cambiar de tamaño
-    if ('ResizeObserver' in window) {
-      const ro = new ResizeObserver(schedule);
-      ro.observe(rail);
-      [...rail.children].forEach((li) => ro.observe(li));
-    }
-    controls.hidden = false;
-    update();
-  });
-
   /* ---------- Nav sólida al scrollear ---------- */
   const nav = $('[data-nav]');
   let ticking = false;
@@ -518,10 +223,11 @@
   // del iris en la imagen (hasta ahí rígido, afuera las escenas se estiran para que
   // la pintura llegue a 135° y no asome el fondo al girar). glTilt: giro máximo de
   // la esfera. A 40° el centro de la pupila llega a sin 40° ≈ 0,64 del radio.
+  const pupilState = { scale: 1 }; // dilatación de la pupila (la pupila viene pintada en el logo; la hace el shader)
   const heroEye = createEye({
     el: $('[data-eye]'), globe: $('[data-eye-globe]'), canvas: $('[data-eye-canvas]'),
-    ring: $('[data-eye-ring]'), pupil: $('[data-eye-pupil]'),
-    K: 0.6, R1: 0.22, max: 0.2, tilt: 35, glTilt: 40,
+    ring: $('[data-eye-ring]'), pupil: pupilState,
+    K: 0.6, R1: 0.29, max: 0.2, tilt: 35, glTilt: 40,
   });
 
   // El ojo del cierre se abre al entrar en pantalla: arranca cerrado, los
@@ -578,16 +284,16 @@
   /* ---------- La pupila se dilata al mirar los botones de cotizar ----------
      Detalle poco frecuente, solo con mouse. Entra en 300 ms y vuelve más rápido. */
   if (finePointer) {
-    const pupil = $('[data-eye-pupil]');
+    const pupil = pupilState;
     $$('[data-dilate]').forEach((target) => {
       target.addEventListener('pointerenter', () => gsap.to(pupil, { scale: 1.15, duration: 0.3, ease: 'power3.out', overwrite: 'auto' }));
       target.addEventListener('pointerleave', () => gsap.to(pupil, { scale: 1, duration: 0.2, ease: 'power3.out', overwrite: 'auto' }));
     });
   }
 
-  // Click: la rueda (con pupila y brillo) da una vuelta entera. Clicks seguidos suman vueltas
+  // Click: el logo da una vuelta entera. Clicks seguidos suman vueltas
   // (el destino se acumula, así siempre termina derecha).
-  const spinners = $$('[data-eye-ring], [data-eye-pupil], [data-eye-glint]'); // en WebGL el shader gira el brillo con la rueda
+  const spinners = $$('[data-eye-ring]');
   let spinTo = 0;
   $('[data-eye]').addEventListener('click', () => {
     if (eyeDragged) { eyeDragged = false; return; } // venía de un arrastre: no gira
@@ -666,24 +372,6 @@
     onEnter: (els) => gsap.to(els, {
       opacity: 1, y: 0, duration: 0.8, ease: EASE, stagger: 0.07, overwrite: true,
     }),
-  });
-
-  /* ---------- Contadores ---------- */
-  $$('[data-count]').forEach((el) => {
-    const end = Number(el.dataset.count);
-    const state = { v: 0 };
-    el.textContent = '0';
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 90%',
-      once: true,
-      onEnter: () => gsap.to(state, {
-        v: end,
-        duration: 1.4,
-        ease: 'power3.out',
-        onUpdate: () => { el.textContent = Math.round(state.v); },
-      }),
-    });
   });
 
   // Recalcular posiciones cuando cargan las fuentes (cambian alturas).

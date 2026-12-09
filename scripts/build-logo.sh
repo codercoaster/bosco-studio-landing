@@ -33,3 +33,15 @@ done
 magick "$TMP/logo.png" -filter Lanczos -resize 152x152 -background "#F4EADE" -gravity center -extent 180x180 -alpha remove -alpha off \
   -strip -define png:compression-level=9 "$ROOT/assets/apple-touch-icon.png"
 magick "$ROOT/assets/icon-32.png" "$ROOT/assets/icon-48.png" \( "$TMP/logo.png" -filter Lanczos -resize 16x16 \) -colors 256 "$ROOT/assets/favicon.ico"
+
+# Textura del ojo del hero (WebGL + respaldo CSS): el mismo círculo, centrado en un lienzo
+# de 1000 px sobre el verde-negro de la mesa (#1B1C14), con radio 0,46 del lado: es el
+# borde de la pintura que espera js/eye-gl.js (R_EDGE). Iris rígido hasta radio ~0,29.
+EYE="$ROOT/assets/img/eye"
+mkdir -p "$EYE"
+magick "$TMP/logo.png" -filter Lanczos -resize 920x920 -background "#1B1C14" -gravity center -extent 1000x1000 -alpha remove -alpha off "$TMP/eye-1000.png"
+magick "$TMP/eye-1000.png" -filter Lanczos -resize 600x600 "$TMP/eye-600.png"
+for s in 600 1000; do
+  magick "$TMP/eye-$s.png" -quality 86 -sampling-factor 4:4:4 "$EYE/eye-$s.jpg"
+  cwebp -quiet -q 88 -m 6 "$TMP/eye-$s.png" -o "$EYE/eye-$s.webp"
+done

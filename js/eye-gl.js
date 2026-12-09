@@ -1,6 +1,6 @@
 /* =========================================================
    Ojo esférico (WebGL)
-   La pintura se proyecta sobre una esfera pixel por pixel: al girar, lo del
+   La textura (el logo) se proyecta sobre una esfera pixel por pixel: al girar, lo del
    centro casi no se deforma y lo del borde se aplasta hasta perderse detrás.
    Ese gradiente es lo que hace leer "bola que gira" (un transform CSS solo
    puede inclinar un plano). Si no hay WebGL devuelve null y queda el ojo CSS.
@@ -28,20 +28,13 @@ window.createSphereEye = (canvas, { img, K = 0.44, R1 = null }) => {
     uniform float uPhiMax; // ángulo donde llega el borde de la pintura
     uniform float uKs;     // pendiente inicial de la curva externa (empalme C1)
     uniform float uSpin;   // giro de la rueda (scroll), solo la pintura
-    uniform float uDilate; // escala de la pupila
+    uniform float uDilate; // escala de la pupila (hover en los botones)
     uniform float uPx;     // tamaño de un pixel en unidades uv, para suavizar el borde
 
     const float HALF_PI = 1.5707963;
     const float R_EDGE = 0.46; // borde de la pintura, antes del fundido a FIELD
     const vec3 FIELD = vec3(0.106, 0.110, 0.078); // #1B1C14, el verde-negro de la mesa
-    const vec3 CREAM = vec3(1.0, 0.98, 0.933);
-
-    float glint(vec2 q, vec2 c, float r) { // gradientes de .eye__glint
-      float d = length(q - c) / r;
-      float core = d < 0.32 ? 0.92 : d < 0.55 ? mix(0.92, 0.35, (d - 0.32) / 0.23) : mix(0.35, 0.0, clamp((d - 0.55) / 0.17, 0.0, 1.0));
-      float halo = 0.18 * clamp(1.0 - d, 0.0, 1.0);
-      return max(core, halo);
-    }
+    const float PUPIL = 0.102; // radio de la pupila en el logo (unidades de imagen)
 
     void main() {
       float r = length(vUv);
@@ -70,22 +63,18 @@ window.createSphereEye = (canvas, { img, K = 0.44, R1 = null }) => {
 
       float c = cos(uSpin), s = sin(uSpin);
       vec2 qs = vec2(c * q.x + s * q.y, -s * q.x + c * q.y); // q en coordenadas de la rueda girada
+      // Dilatación: dentro de la pupila pintada (radio PUPIL) el logo se agranda con ella
+      // (el brillo viene en la textura); un borde suave la empalma con el iris.
+      float rq = length(q);
+      float rp = PUPIL * uDilate;
       vec3 col = texture2D(uTex, qs + 0.5).rgb;
+      if (uDilate > 1.001 && rq < rp) {
+        vec2 qd = qs / uDilate;
+        col = mix(col, texture2D(uTex, qd + 0.5).rgb, 1.0 - smoothstep(rp * 0.9, rp, rq));
+      }
 
       // Fuera de la pintura redonda: el campo oscuro (no asoman las esquinas).
-      col = mix(col, FIELD, smoothstep(0.465, 0.485, length(q)));
-
-      // Pupila: tapa el medallón pintado (radio 0,068) con borde suave, como en CSS.
-      float pd = length(q) / (0.072 * uDilate);
-      float pa = pd < 0.78 ? 1.0 : pd < 0.88 ? mix(1.0, 0.85, (pd - 0.78) / 0.1) : mix(0.85, 0.0, clamp((pd - 0.88) / 0.12, 0.0, 1.0));
-      vec3 pc = vec3(0.125, 0.22, 0.302); // #20384D, lapislázuli del medallón
-      col = mix(col, pc, pa);
-
-      // Brillo pegado a la pupila (screen): principal arriba a la izquierda + secundario.
-      // Usa qs: gira junto con la rueda.
-      float g = max(glint(qs, vec2(-0.0284, -0.0378), 0.0247),
-                    0.4 * clamp(1.0 - length(qs - vec2(0.0375, 0.0331)) / 0.0094, 0.0, 1.0) * 1.0);
-      col = col + g * CREAM * (1.0 - col);
+      col = mix(col, FIELD, smoothstep(0.465, 0.485, rq));
 
       gl_FragColor = vec4(col * edge, edge);
     }`;
