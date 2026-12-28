@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bosco Studio · Marketing para vender más</title>
+  <title>Bosco Studio · Estudio creativo</title>
   <meta name="description" content="Estudio creativo independiente que integra producción audiovisual, comunicación, diseño y desarrollo digital.">
   <meta name="theme-color" content="#1C1712">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Bosco Studio · El algoritmo te ve">
+  <meta property="og:title" content="Bosco Studio · Una forma diferente de mirar">
   <meta property="og:description" content="Estudio creativo independiente: producción audiovisual, comunicación, diseño y desarrollo digital.">
-  <meta property="og:image" content="assets/img/og.jpg">
+  <meta property="og:image" content="https://bosco-studio.com/assets/img/og.jpg">
+  <meta property="og:url" content="https://bosco-studio.com/">
+  <link rel="canonical" href="https://bosco-studio.com/">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="assets/favicon.ico" sizes="48x48">
@@ -20,7 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,400&family=Manrope:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css">
+  <!-- ?v=: cambiar la fecha al publicar cambios en CSS/JS, así el navegador no usa la copia vieja. -->
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-28h">
   <!-- La rueda del ojo: que baje ya, así la esfera WebGL está lista para la intro. -->
   <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/eye/eye-600.webp 600w, assets/img/eye/eye-1000.webp 1000w" imagesizes="(min-width: 900px) 40vw, 76vw" fetchpriority="high">
 
@@ -32,8 +35,8 @@
   </script>
   <script src="js/vendor/gsap.min.js" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js" defer></script>
-  <script src="js/eye-gl.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/eye-gl.js?v=2026-12-28h" defer></script>
+  <script src="js/main.js?v=2026-12-28h" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -49,9 +52,12 @@
         <li><a href="#estudio">El estudio</a></li>
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#premisa">Premisa</a></li>
+        <li class="nav__more"><a href="#audiovisual">Audiovisual</a></li>
+        <li class="nav__more"><a href="#digital">Digital</a></li>
+        <li class="nav__more"><a href="#publicidad">Publicidad</a></li>
       </ul>
     </nav>
-    <a class="btn btn--small" href="https://wa.me/5491138318534" data-wa="Hola Bosco Studio! Quiero pedir una cotización." target="_blank" rel="noopener" data-dilate>Cotizar</a>
+    <a class="btn btn--small" href="https://wa.me/5491133941716" data-wa="Hola Bosco Studio! Quiero pedir una cotización." target="_blank" rel="noopener" data-dilate>Cotizar</a>
   </header>
 
   <main id="contenido">
@@ -105,17 +111,17 @@
     <section class="services" id="servicios">
       <div class="services__top">
         <header class="section-head">
-          <p class="eyebrow" data-reveal>II · Servicios</p>
+          <p class="eyebrow" data-reveal>02 / Servicios</p>
           <h2 class="section-title" data-reveal>Lo que hacemos<br><em>por tu marca</em></h2>
         </header>
 
         <div class="facts">
           <div class="fact" data-reveal>
-            <p class="fact__num"><span data-count="80">80</span>%</p>
+            <p class="fact__num"><span>80</span>%</p>
             <p class="fact__text">de los compradores online compra desde el celular.</p>
           </div>
           <div class="fact" data-reveal>
-            <p class="fact__num"><span data-count="20">20</span>%</p>
+            <p class="fact__num"><span>20</span>%</p>
             <p class="fact__text">de los usuarios pasa cada año de la tienda física a comprar por internet.</p>
           </div>
         </div>
@@ -154,14 +160,14 @@
     <!-- ============ NUESTRA PREMISA ============ -->
     <section class="premise" id="premisa" data-dark>
       <div class="premise__inner">
-        <p class="eyebrow eyebrow--light" data-reveal>02 / Nuestra premisa</p>
+        <p class="eyebrow eyebrow--light" data-reveal>03 / Nuestra premisa</p>
         <h2 class="section-title" data-reveal>Dos espacios. <em>Una misma realidad.</em></h2>
 
         <div class="premise__pair">
           <figure class="premise__card" data-reveal>
             <div class="premise__img">
               <picture>
-                <source type="image/webp" srcset="assets/img/premisa/fisico-600.webp 600w, assets/img/premisa/fisico-1100.webp 1100w" sizes="(min-width: 48rem) 36rem, 100vw">
+                <source type="image/webp" srcset="assets/img/premisa/fisico-600.webp 600w, assets/img/premisa/fisico-1100.webp 1100w" sizes="(min-width: 100rem) 43rem, (min-width: 48rem) 45vw, 100vw">
                 <img src="assets/img/premisa/fisico-1100.jpg" width="1100" height="825" loading="lazy" decoding="async" alt="Fachada de la boutique TEKLA al atardecer, con la vidriera iluminada">
               </picture>
             </div>
@@ -173,7 +179,7 @@
           <figure class="premise__card" data-reveal>
             <div class="premise__img">
               <picture>
-                <source type="image/webp" srcset="assets/img/premisa/digital-600.webp 600w, assets/img/premisa/digital-1100.webp 1100w" sizes="(min-width: 48rem) 36rem, 100vw">
+                <source type="image/webp" srcset="assets/img/premisa/digital-600.webp 600w, assets/img/premisa/digital-1100.webp 1100w" sizes="(min-width: 100rem) 43rem, (min-width: 48rem) 45vw, 100vw">
                 <img src="assets/img/premisa/digital-1100.jpg" width="1100" height="825" loading="lazy" decoding="async" alt="Tienda online TEKLA en una computadora y un celular">
               </picture>
             </div>
@@ -194,40 +200,162 @@
       </div>
     </section>
 
-    <!-- ============ CIERRE ============ -->
-    <section class="closing" id="contacto" data-dark>
-      <div class="closing__eye" aria-hidden="true">
-        <div class="mini-eye" data-mini-eye>
-          <img class="mini-eye__logo" src="assets/img/logo/logo-224.webp" srcset="assets/img/logo/logo-112.webp 112w, assets/img/logo/logo-224.webp 224w, assets/img/logo/logo-336.webp 336w" sizes="(min-width: 900px) 7rem, 12vw" width="112" height="112" alt="" loading="lazy" decoding="async">
-          <span class="eye__lid eye__lid--top" data-mini-lid></span>
-          <span class="eye__lid eye__lid--bottom" data-mini-lid></span>
-        </div>
-      </div>
-      <h2 class="closing__title" data-reveal>¿Trabajamos?</h2>
-      <p class="closing__text" data-reveal>Escribinos y te asesoramos sobre cómo aumentar tus ventas.</p>
-      <div class="closing__ctas" data-reveal>
-        <a class="btn btn--light" href="https://wa.me/5491138318534" data-wa="Hola Bosco Studio! Quiero más info." target="_blank" rel="noopener">Contactar por WhatsApp</a>
+    <!-- ============ 04 PRODUCCIÓN AUDIOVISUAL ============ -->
+    <section class="av" id="audiovisual" data-dark>
+      <div class="av__inner">
+        <p class="eyebrow eyebrow--light" data-reveal>04 / Producción audiovisual</p>
+        <h2 class="section-title" data-reveal>Ideas en <em>movimiento.</em></h2>
+        <p class="lead" data-reveal>Desarrollamos producciones audiovisuales que combinan sensibilidad estética, narrativa e intención comunicacional.</p>
+
+        <figure class="reel" data-reveal>
+          <div class="ph" data-ph="Detrás de cámara"><img src="assets/img/audiovisual/backstage-1600.webp" srcset="assets/img/audiovisual/backstage-1000.webp 1000w, assets/img/audiovisual/backstage-1600.webp 1600w" sizes="(min-width: 100rem) 90rem, 90vw" width="1600" height="900" loading="lazy" decoding="async" alt="Cámara montada en un gimbal frente a una ventana, durante un rodaje"></div>
+          <figcaption><span class="reel__title">Detrás de cámara</span><span>Backstage de nuestras producciones</span></figcaption>
+        </figure>
+
+        <ul class="work-grid">
+          <li class="work-card" data-reveal>
+            <div class="ph" data-ph="Producción publicitaria"><img src="assets/img/audiovisual/publicitaria-1000.webp" srcset="assets/img/audiovisual/publicitaria-600.webp 600w, assets/img/audiovisual/publicitaria-1000.webp 1000w" sizes="(min-width: 100rem) 21rem, (min-width: 48rem) 22vw, 45vw" width="1000" height="1250" loading="lazy" decoding="async" alt="Monitor de cámara mostrando el producto mientras se filma a una modelo en estudio"></div>
+            <h3>Producción publicitaria</h3>
+            <p>Campañas y contenido de marca</p>
+          </li>
+          <li class="work-card" data-reveal>
+            <div class="ph" data-ph="Producción institucional"><img src="assets/img/audiovisual/institucional-1000.webp" srcset="assets/img/audiovisual/institucional-600.webp 600w, assets/img/audiovisual/institucional-1000.webp 1000w" sizes="(min-width: 100rem) 21rem, (min-width: 48rem) 22vw, 45vw" width="1000" height="1250" loading="lazy" decoding="async" alt="Camarógrafo filmando con gimbal dentro de una planta de hielo"></div>
+            <h3>Producción institucional</h3>
+            <p>Empresas e industrias</p>
+          </li>
+          <li class="work-card" data-reveal>
+            <div class="ph" data-ph="Eventos y coberturas"><img src="assets/img/audiovisual/eventos-1000.webp" srcset="assets/img/audiovisual/eventos-600.webp 600w, assets/img/audiovisual/eventos-1000.webp 1000w" sizes="(min-width: 100rem) 21rem, (min-width: 48rem) 22vw, 45vw" width="1000" height="1250" loading="lazy" decoding="async" alt="Camarógrafo registrando una muestra con pantallas en las paredes"></div>
+            <h3>Eventos y coberturas</h3>
+            <p>Experiencias y acontecimientos</p>
+          </li>
+          <li class="work-card" data-reveal>
+            <div class="ph" data-ph="Contenido creativo"><img src="assets/img/audiovisual/creativo-1000.webp" srcset="assets/img/audiovisual/creativo-600.webp 600w, assets/img/audiovisual/creativo-1000.webp 1000w" sizes="(min-width: 100rem) 21rem, (min-width: 48rem) 22vw, 45vw" width="1000" height="1250" loading="lazy" decoding="async" alt="Revisión de una toma en tablet durante una producción en estudio"></div>
+            <h3>Contenido creativo</h3>
+            <p>Dirección y realización</p>
+          </li>
+        </ul>
       </div>
     </section>
+
+    <!-- ============ 05 DESARROLLO DIGITAL ============ -->
+    <section class="dev" id="digital">
+      <div class="dev__inner">
+        <p class="eyebrow" data-reveal>05 / Desarrollo digital</p>
+        <h2 class="section-title" data-reveal>Construimos <em>espacios digitales.</em></h2>
+        <div class="dev__intro" data-reveal>
+          <p>Diseñamos y desarrollamos plataformas digitales que combinan identidad visual, funcionalidad y experiencia de usuario.</p>
+          <p>Entendemos cada sitio web como un espacio propio de la marca, donde la estética y la tecnología deben trabajar en conjunto.</p>
+        </div>
+
+        <figure class="dev__hero" data-reveal>
+          <div class="ph" data-ph="Sitios web"><img src="assets/img/digital/sitios-1536.webp" srcset="assets/img/digital/sitios-1000.webp 1000w, assets/img/digital/sitios-1536.webp 1536w" sizes="(min-width: 100rem) 90rem, 90vw" width="1536" height="960" loading="lazy" decoding="async" alt="El mismo sitio web en un monitor de escritorio, una laptop y un celular sobre un escritorio de madera"></div>
+        </figure>
+
+        <ol class="dev__rows">
+          <li class="dev__row" data-reveal>
+            <div class="dev__text">
+              <p class="eyebrow">I / Web design</p>
+              <h3>Diseño y desarrollo web.</h3>
+              <p>Sitios institucionales y corporativos desarrollados a medida, adaptados a la identidad y las necesidades de cada proyecto.</p>
+            </div>
+            <div class="ph" data-ph="Web design"><img src="assets/img/digital/web-design-1000.webp" srcset="assets/img/digital/web-design-600.webp 600w, assets/img/digital/web-design-1000.webp 1000w" sizes="(min-width: 100rem) 43rem, (min-width: 48rem) 45vw, 90vw" width="1000" height="750" loading="lazy" decoding="async" alt="Sitio institucional en una laptop, junto a bocetos de wireframes en un cuaderno"></div>
+          </li>
+          <li class="dev__row" data-reveal>
+            <div class="dev__text">
+              <p class="eyebrow">II / E-commerce</p>
+              <h3>El negocio sin fronteras.</h3>
+              <p>Desarrollo de tiendas online, organización de catálogos, integración de herramientas de pago y construcción de experiencias de compra digitales.</p>
+            </div>
+            <div class="ph" data-ph="E-commerce"><img src="assets/img/digital/ecommerce-1000.webp" srcset="assets/img/digital/ecommerce-600.webp 600w, assets/img/digital/ecommerce-1000.webp 1000w" sizes="(min-width: 100rem) 43rem, (min-width: 48rem) 45vw, 90vw" width="1000" height="750" loading="lazy" decoding="async" alt="Tienda online de ropa en una laptop y en un celular"></div>
+          </li>
+          <li class="dev__row" data-reveal>
+            <div class="dev__text">
+              <p class="eyebrow">III / Digital experience</p>
+              <h3>Diseñado para funcionar.</h3>
+              <p>Optimización de la navegación, adaptación a dispositivos móviles y desarrollo de interfaces que facilitan la interacción entre las personas y las marcas.</p>
+            </div>
+            <div class="ph" data-ph="Digital experience"><img src="assets/img/digital/experiencia-1000.webp" srcset="assets/img/digital/experiencia-600.webp 600w, assets/img/digital/experiencia-1000.webp 1000w" sizes="(min-width: 100rem) 43rem, (min-width: 48rem) 45vw, 90vw" width="1000" height="750" loading="lazy" decoding="async" alt="Versiones móvil, tablet y escritorio de una misma interfaz, con diagramas de flujo sobre el escritorio"></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 06 PUBLICIDAD DIGITAL ============ -->
+    <section class="ads" id="publicidad" data-dark>
+      <div class="ads__panel">
+        <p class="eyebrow eyebrow--light" data-reveal>06 / Publicidad digital</p>
+        <div class="ads__head">
+          <div>
+            <h2 class="section-title" data-reveal>La creatividad también <em>se mide.</em></h2>
+            <p class="lead" data-reveal>Desarrollamos estrategias publicitarias a partir del conocimiento de las audiencias, el análisis de datos y la optimización de los recursos.</p>
+          </div>
+          <div class="ads__meta" data-reveal>
+            <svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 30C48 12 30 6 18 14 6 22 6 38 18 46c12 8 30 2 42-16s30-24 42-16c12 8 12 24 0 32-12 8-30 2-42-16Z" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>Meta Ads</p>
+          </div>
+        </div>
+
+        <figure class="chart" data-reveal>
+          <p class="chart__label">Estrategia · Análisis · Optimización</p>
+          <div class="chart__plot">
+            <svg viewBox="0 0 600 240" role="img" aria-label="Línea ascendente que representa el crecimiento de una campaña" preserveAspectRatio="none">
+              <defs><clipPath id="chart-reveal"><rect class="chart__reveal" x="-10" y="-10" width="620" height="260"/></clipPath></defs>
+              <g class="chart__grid"><path d="M0 40H600M0 90H600M0 140H600M0 190H600"/></g>
+              <g clip-path="url(#chart-reveal)">
+                <path class="chart__area" d="M10 205L60 190 110 200 170 130 220 140 270 85 320 110 375 70 425 85 480 40 530 30 590 22V225H10Z"/>
+                <path class="chart__line" d="M10 205L60 190 110 200 170 130 220 140 270 85 320 110 375 70 425 85 480 40 530 30 590 22"/>
+              </g>
+            </svg>
+            <!-- Puntos en HTML: siempre redondos aunque el SVG se estire. --x/--y en unidades del viewBox. -->
+            <span class="chart__dot" style="--x:10;--y:205"></span>
+            <span class="chart__dot" style="--x:170;--y:130"></span>
+            <span class="chart__dot" style="--x:270;--y:85"></span>
+            <span class="chart__dot" style="--x:375;--y:70"></span>
+            <span class="chart__dot" style="--x:480;--y:40"></span>
+            <span class="chart__dot" style="--x:590;--y:22"></span>
+          </div>
+          <figcaption>Representación conceptual del seguimiento de campañas.</figcaption>
+        </figure>
+
+        <ol class="ads__steps">
+          <li class="ads__step" data-reveal><span>01</span><h3>Planificación publicitaria</h3><p>Definición de objetivos y estrategias de comunicación.</p></li>
+          <li class="ads__step" data-reveal><span>02</span><h3>Segmentación de audiencias</h3><p>Identificación de públicos y oportunidades.</p></li>
+          <li class="ads__step" data-reveal><span>03</span><h3>Gestión de la inversión</h3><p>Distribución y optimización de presupuestos publicitarios.</p></li>
+          <li class="ads__step" data-reveal><span>04</span><h3>Análisis de resultados</h3><p>Seguimiento de indicadores, rendimiento y evolución.</p></li>
+        </ol>
+        <p class="ads__quote" data-reveal>La publicidad no es un elemento aislado. Es parte de un sistema de comunicación.</p>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="footer" data-dark>
-    <div class="footer__id">
-      <p class="footer__brand">Bosco<em>Studio</em></p>
-      <p class="footer__legal">© 2026 Bosco Studio</p>
-      <p class="footer__credit">Made by <a href="https://codercoaster.com" target="_blank" rel="noopener">CoderCoaster</a></p>
+  <!-- ============ CONTACTO / FOOTER ============ -->
+  <footer class="footer" id="contacto" data-dark>
+    <div class="mini-eye" data-mini-eye aria-hidden="true">
+      <img class="mini-eye__logo" src="assets/img/logo/logo-224.webp" srcset="assets/img/logo/logo-112.webp 112w, assets/img/logo/logo-224.webp 224w, assets/img/logo/logo-336.webp 336w" sizes="(min-width: 900px) 7rem, 12vw" width="112" height="112" alt="" loading="lazy" decoding="async">
+      <span class="eye__lid eye__lid--top" data-mini-lid></span>
+      <span class="eye__lid eye__lid--bottom" data-mini-lid></span>
     </div>
+    <p class="footer__brand">Bosco<em>Studio.</em></p>
+    <p class="footer__tag">Creatividad, comunicación y perspectiva.</p>
+    <p>Estudio creativo independiente.<br>Buenos Aires, Argentina.</p>
+    <a class="btn btn--light" href="https://wa.me/5491133941716" data-wa="Hola Bosco Studio! Quiero más info." target="_blank" rel="noopener">Contactar por WhatsApp</a>
     <ul class="footer__social">
-      <li><a href="https://www.instagram.com/mundo.freelance/" target="_blank" rel="noopener" aria-label="Instagram">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>
+      <!-- Pendiente del cliente: URLs reales de email y LinkedIn (ver docs/contenido-pendiente.md). Quitar `hidden` al completarlas. -->
+      <li><a href="https://www.instagram.com/bosco.std/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>Instagram
       </a></li>
-      <li><a href="https://www.facebook.com/freelance.mundo/" target="_blank" rel="noopener" aria-label="Facebook">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8.2h2.77l.42-3.2H13.5V8.56c0-.93.26-1.56 1.6-1.56h1.7V4.14A22.8 22.8 0 0 0 14.32 4c-2.46 0-4.14 1.5-4.14 4.25v2.35H7.4v3.2h2.78V22h3.32Z"/></svg>
+      <li hidden><a href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Email
       </a></li>
-      <li><a href="https://wa.me/5491138318534" target="_blank" rel="noopener" aria-label="WhatsApp">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path fill="currentColor" transform="translate(12 11.9) scale(.78) translate(-12.04 -11.91)" d="M17.84 16.13c-.24.68-1.42 1.3-1.96 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.35.7-2.01.96-2.29.25-.27.55-.34.73-.34l.52.01c.17.01.39-.06.61.47.24.56.79 1.92.86 2.06.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.89 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.8.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.33Z"/></svg>
+      <li><a href="https://wa.me/5491133941716" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path fill="currentColor" transform="translate(12 11.9) scale(.78) translate(-12.04 -11.91)" d="M17.84 16.13c-.24.68-1.42 1.3-1.96 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.35.7-2.01.96-2.29.25-.27.55-.34.73-.34l.52.01c.17.01.39-.06.61.47.24.56.79 1.92.86 2.06.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.89 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.8.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.33Z"/></svg>WhatsApp
+      </a></li>
+      <li hidden><a href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h3.4v11H4zM5.7 3.8a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9.7 9H13v1.5c.5-.9 1.7-1.8 3.4-1.8 3.4 0 4 2.2 4 5.1V20h-3.4v-5.4c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V20H9.7z"/></svg>LinkedIn
       </a></li>
     </ul>
+    <p class="footer__legal">© 2026 Bosco Studio · Buenos Aires, Argentina · Made by <a href="https://codercoaster.com" target="_blank" rel="noopener">CoderCoaster</a></p>
   </footer>
 
 </body>

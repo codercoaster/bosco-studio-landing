@@ -8,7 +8,7 @@
   const $ = (s, ctx = document) => ctx.querySelector(s);
   const $$ = (s, ctx = document) => Array.from(ctx.querySelectorAll(s));
 
-  const WA_NUMBER = '5491138318534';
+  const WA_NUMBER = '5491133941716';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(pointer: fine)').matches;
 
@@ -341,7 +341,7 @@
      El clip-path viaja con la línea: recortar por abajo lo mismo que se
      desplaza equivale a una ventana fija por la que asoma el texto. Se arma
      en el mismo tick en que se saca data-reveal, así no hay un frame visible. */
-  $$('.section-title[data-reveal], .closing__title[data-reveal]').forEach((title) => {
+  $$('.section-title[data-reveal]').forEach((title) => {
     title.innerHTML = title.innerHTML
       .split(/<br\s*\/?>/i)
       .map((part) => `<span class="line">${part.trim()}</span>`)
@@ -364,6 +364,28 @@
       }),
     });
   });
+
+  /* ---------- Gráfico de publicidad: la línea se dibuja al entrar ---------- */
+  /* Gráfico: un recorte barre de izquierda a derecha y revela línea y área juntas;
+     cada punto aparece justo cuando el barrido llega a su x. */
+  const chart = $('.chart');
+  const reveal = chart && $('.chart__reveal', chart);
+  if (reveal) {
+    const dots = $$('.chart__dot', chart).map((el) => ({ el, x: parseFloat(el.style.getPropertyValue('--x')) }));
+    const sweep = { x: -10 };
+    const apply = () => {
+      reveal.setAttribute('width', sweep.x + 10);
+      dots.forEach((d) => d.el.classList.toggle('is-on', sweep.x >= d.x));
+    };
+    apply();
+    // Arranca con el gráfico bien a la vista y después del fundido de entrada de la
+    // tarjeta (data-reveal, 0,8 s); así no se "gasta" mientras todavía es transparente
+    // ni durante el scroll suave de los links del menú.
+    gsap.to(sweep, {
+      x: 610, duration: 2.2, delay: 0.6, ease: 'power2.inOut', onUpdate: apply,
+      scrollTrigger: { trigger: chart, start: 'center 75%', once: true },
+    });
+  }
 
   /* ---------- Reveals de sección ---------- */
   ScrollTrigger.batch('[data-reveal]', {

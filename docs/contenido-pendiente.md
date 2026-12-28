@@ -7,7 +7,8 @@ Todo lo que sigue está como placeholder en `index.html` y hay que validarlo ant
 | Email de contacto | Cierre (`#contacto`) | `hola@boscostudio.com.ar` (inventado) |
 | % Clientes satisfechos | Sección Trabajos, `data-count="98"` | Valor de ejemplo (el sitio anterior no muestra cifras) |
 | % Conversión de ventas | Sección Trabajos, `data-count="40"` | Valor de ejemplo |
-| Instagram / Facebook | Footer | Cuentas actuales de Mundo Freelance |
+| Instagram | Footer | Confirmado: [@bosco.std](https://www.instagram.com/bosco.std/) |
+| Email / LinkedIn | Footer | Ocultos (`hidden`) hasta tener las cuentas reales |
 | Testimonio de Lucas Villalba | Sección Trabajos | Texto exacto del sitio anterior, con "Mundo Freelance" cambiado por "Bosco Studio". Confirmar con el cliente |
 | Planes (contenido 1–5, Ads A–C) | Sección Combos | Copiados de las placas de planes de Mundo Freelance. Confirmar si se mantienen nombres y entregables con la nueva marca |
 | Agenda de Google Calendar | Sección `#agenda` | URL copiada del sitio anterior. Confirmar que siga activa y a qué cuenta llega |

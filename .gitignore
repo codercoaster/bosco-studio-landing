@@ -1,0 +1,3 @@
+# Originales de fotos (10-15 MB c/u): se convierten con scripts/build-photos.sh y no se suben.
+/DSC_*.jpg
+.DS_Store
