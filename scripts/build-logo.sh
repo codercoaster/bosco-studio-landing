@@ -45,3 +45,11 @@ for s in 600 1000; do
   magick "$TMP/eye-$s.png" -quality 86 -sampling-factor 4:4:4 "$EYE/eye-$s.jpg"
   cwebp -quiet -q 88 -m 6 "$TMP/eye-$s.png" -o "$EYE/eye-$s.webp"
 done
+
+# Imagen para compartir (og:image, 1200x630): el ojo centrado sobre el pergamino del sitio,
+# con la misma sombra que en el hero. Centrado porque WhatsApp a veces la recorta en cuadrado.
+magick -size 1200x630 xc:"#EFE6D3" \
+  \( "$TMP/logo.png" -filter Lanczos -resize 500x500 -background none -gravity center -extent 640x640 \
+     \( +clone -background "#1C1712" -shadow 55x22+0+26 \) +swap -background none -layers merge +repage \) \
+  -gravity center -geometry +0+8 -compose over -composite \
+  -strip -quality 82 -interlace Plane -sampling-factor 4:2:0 "$ROOT/assets/img/og-ojo.jpg"

@@ -37,15 +37,8 @@ for pair in $SINS; do
   cwebp -quiet -q 70 -m 6 "$SRC/$slug.png" -o "$OUT/sins/$slug.webp"
   magick "$SRC/$slug.png" -quality 72 -interlace Plane -sampling-factor 4:2:0 "$OUT/sins/$slug.jpg"
 done
+# La imagen para compartir (og-ojo.jpg) ya no sale de la mesa: la genera scripts/build-logo.sh con el ojo.
 
-# Imagen para compartir en redes (1200x630), recortada del círculo central de la mesa.
-TABLE="$SRC/table.jpg"
-if [[ ! -f "$TABLE" ]]; then
-  curl -s -A "$UA" -o "$TABLE" \
-    "$(thumb_url "File:Hieronymus Bosch- The Seven Deadly Sins and the Four Last Things.JPG" 1920)"
-fi
-magick "$TABLE" -resize 1920x -gravity center -crop 1200x630+0+0 +repage -strip \
-  -quality 60 -interlace Plane -sampling-factor 4:2:0 "$OUT/og.jpg"
 
 # Rueda de los pecados para el ojo del hero, desde el original (2863x2441).
 # La rueda está centrada en (1422, 1220) con radio ~880 px; el medallón central
@@ -80,4 +73,4 @@ for size in 600 1000; do
   magick "$SRC/wheel-$size.png" -quality 70 -interlace Plane -sampling-factor 4:2:0 "$OUT/eye/wheel-$size.jpg"
 done
 
-du -h "$OUT"/sins/* "$OUT"/eye/* "$OUT/og.jpg"
+du -h "$OUT"/sins/* "$OUT"/eye/*
