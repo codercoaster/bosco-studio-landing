@@ -33,6 +33,35 @@
     if (location.hash !== a.hash) history.pushState(null, '', a.hash);
   });
 
+  /* ---------- Hero en mobile: la primera pantalla termina en el título ----------
+     Se suma aire arriba del ojo hasta que "Una forma diferente de mirar." quede
+     justo al pie de la pantalla; los textos de abajo aparecen al scrollear.
+     Se mide con el alto inicial (barra del navegador visible, como svh) y solo se
+     recalcula si cambia el ancho: así la barra de URL al scrollear no hace saltar
+     el layout. offsetTop ignora el transform de la intro. */
+  const heroBox = $('[data-hero]');
+  const heroTitle = $('.hero__title');
+  const mobileHero = window.matchMedia('(max-width: 899.98px)');
+  let foldW = 0;
+  const fitHeroFold = (force) => {
+    if (!heroBox || !heroTitle) return;
+    if (!force && window.innerWidth === foldW) return;
+    foldW = window.innerWidth;
+    heroBox.style.setProperty('--fold-pad', '0px');
+    heroBox.style.setProperty('--fold-gap', '0px');
+    if (!mobileHero.matches) return;
+    const titleBottom = heroTitle.offsetTop + heroTitle.offsetHeight;
+    const room = Math.max(0, window.innerHeight - titleBottom - 28); // 28 px de aire bajo "mirar."
+    // El aire sobrante se reparte: 60% sobre el ojo y 40% entre el ojo y el texto.
+    heroBox.style.setProperty('--fold-pad', `${Math.round(room * 0.6)}px`);
+    heroBox.style.setProperty('--fold-gap', `${Math.round(room * 0.4)}px`);
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  };
+  fitHeroFold(true);
+  window.addEventListener('resize', () => fitHeroFold(false));
+  mobileHero.addEventListener('change', () => fitHeroFold(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitHeroFold(true));
+
   /* ---------- Logo: recarga limpia desde arriba ---------- */
   const brand = $('.brand');
   if (brand) brand.addEventListener('click', (e) => {

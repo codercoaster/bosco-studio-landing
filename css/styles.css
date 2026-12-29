@@ -286,6 +286,16 @@ em { font-style: italic; }
   --eye: min(76vw, 44svh, 380px);
   width: var(--eye);
 }
+/* Mobile: contenido desde arriba; js/main.js calcula --fold-pad (aire extra sobre
+   el ojo) para que la primera pantalla termine justo en el título. */
+@media (max-width: 899.98px) {
+  .hero {
+    align-content: start;
+    gap: calc(2rem + var(--fold-gap, 0px)) 2rem;
+    padding-top: calc(var(--nav-h) + 1.5rem + var(--fold-pad, 0px));
+  }
+  .hero__eye-wrap { --eye: min(86vw, 48svh, 420px); }
+}
 
 .hero__copy { text-align: center; max-width: 42rem; }
 
